@@ -1,0 +1,3054 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>1919 광복의 길: 독립거점 작전 (교실 배포판 v3)</title>
+<style>
+  :root {
+    --bg-hanji: #f5efe2;
+    --bg-card: #fffdf7;
+    --bg-panel: #efe6d4;
+    --ink: #24211c;
+    --ink-muted: #61584b;
+    --border: #cfc2aa;
+    --red: #b52b27;
+    --red-soft: #f9e4e2;
+    --blue: #1e4b85;
+    --blue-soft: #e3ecf7;
+    --gold: #b8860b;
+    --gold-soft: #faf1d6;
+    --green: #2d6a4f;
+    --green-soft: #e1f2e9;
+    --purple: #6b3fa0;
+    --purple-soft: #f1e9fa;
+    --shadow: 0 4px 14px rgba(36, 33, 28, 0.12);
+    --radius: 12px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    overscroll-behavior-y: contain;
+    touch-action: manipulation;
+    background: var(--bg-hanji);
+    color: var(--ink);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  }
+
+  /* Subtle hanji fiber pattern */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(130, 110, 80, 0.08) 1px, transparent 1px);
+    background-size: 18px 18px;
+    z-index: 0;
+  }
+
+  .screen {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: none;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+  }
+  .screen.active { display: flex; }
+
+  /* Buttons */
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    transition: transform 0.08s ease, filter 0.15s ease, background 0.15s ease;
+  }
+  button:active:not(:disabled) { transform: scale(0.96); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-primary {
+    background: var(--blue);
+    color: #fff;
+    padding: 10px 18px;
+    font-size: 15px;
+  }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.1); }
+
+  .btn-danger {
+    background: var(--red);
+    color: #fff;
+    padding: 10px 18px;
+    font-size: 15px;
+  }
+  .btn-success {
+    background: var(--green);
+    color: #fff;
+    padding: 10px 18px;
+    font-size: 15px;
+  }
+  .btn-gold {
+    background: var(--gold);
+    color: #fff;
+    padding: 10px 18px;
+    font-size: 15px;
+  }
+  .btn-ghost {
+    background: var(--bg-card);
+    color: var(--ink);
+    border: 1.5px solid var(--border);
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+  .btn-ghost:hover:not(:disabled) { background: var(--bg-panel); }
+
+  /* ================= PASSCODE SCREEN ================= */
+  #screen-passcode {
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: radial-gradient(circle at center, #fbf7ee 0%, #eadec8 100%);
+  }
+  .passcode-card {
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    width: 100%;
+    max-width: 400px;
+    padding: 24px 22px;
+    text-align: center;
+  }
+  .passcode-badge {
+    display: inline-block;
+    background: var(--red-soft);
+    color: var(--red);
+    border: 1px solid #e7b5b3;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .passcode-card h1 {
+    margin: 4px 0 6px;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+  }
+  .passcode-hint {
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin-bottom: 14px;
+  }
+  .passcode-display {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .passcode-dot {
+    width: 44px;
+    height: 48px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: var(--bg-hanji);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--blue);
+  }
+  .passcode-dot.filled {
+    border-color: var(--blue);
+    background: var(--blue-soft);
+  }
+  .passcode-err {
+    min-height: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--red);
+    margin-bottom: 10px;
+  }
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .keypad button {
+    height: 52px;
+    font-size: 20px;
+    background: var(--bg-hanji);
+    border: 1.5px solid var(--border);
+    color: var(--ink);
+  }
+  .keypad button:hover { background: var(--bg-panel); }
+  .keypad button.key-ok { background: var(--blue); color: #fff; border-color: var(--blue); font-size: 16px; }
+  .keypad button.key-del { background: var(--red-soft); color: var(--red); border-color: #e4b4b2; font-size: 16px; }
+
+  /* ================= SETUP SCREEN ================= */
+  #screen-setup {
+    padding: 12px 16px;
+    gap: 10px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .setup-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .setup-title h1 {
+    margin: 0;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .setup-title p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+  .setup-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+  .resume-banner {
+    display: none;
+    background: linear-gradient(135deg, #e3ecf7 0%, #f5efe2 100%);
+    border: 2px solid var(--blue);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .resume-banner.visible { display: flex; }
+  .resume-info { font-size: 13px; line-height: 1.45; }
+  .resume-info strong { color: var(--blue); font-size: 14px; }
+
+  .setup-body {
+    display: grid;
+    grid-template-columns: 330px 1fr;
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+  }
+  @media (max-width: 860px) {
+    .setup-body { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .panel h2 {
+    margin: 0;
+    font-size: 15px;
+    border-bottom: 1.5px solid var(--bg-panel);
+    padding-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .opt-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin-bottom: 5px;
+  }
+  .opt-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .btn-opt {
+    flex: 1;
+    min-width: 64px;
+    padding: 8px 6px;
+    font-size: 13px;
+    background: var(--bg-hanji);
+    color: var(--ink);
+    border: 1.5px solid var(--border);
+  }
+  .btn-opt.selected {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+  }
+  .btn-opt.selected-hard {
+    background: var(--red);
+    color: #fff;
+    border-color: var(--red);
+  }
+
+  .team-slots {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .team-slot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: var(--bg-hanji);
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .team-slot.active-pick {
+    border-color: var(--blue);
+    background: var(--blue-soft);
+  }
+  .team-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .team-slot-info { flex: 1; min-width: 0; }
+  .team-slot-name { font-size: 13px; font-weight: 800; }
+  .team-slot-hero { font-size: 12px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .filter-tabs {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .filter-tab {
+    padding: 5px 10px;
+    font-size: 12px;
+    background: var(--bg-hanji);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    border-radius: 999px;
+  }
+  .filter-tab.active {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 8px;
+    overflow-y: auto;
+    flex: 1;
+    padding-right: 2px;
+  }
+  .hero-card {
+    background: var(--bg-hanji);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: relative;
+    transition: transform 0.08s, border-color 0.15s;
+  }
+  .hero-card:hover { border-color: var(--blue); }
+  .hero-card.picked {
+    background: #fff;
+    border-width: 2px;
+  }
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .hero-name { font-size: 14px; font-weight: 800; }
+  .hero-cat {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--bg-panel);
+    color: var(--ink-muted);
+  }
+  .hero-skill {
+    font-size: 11.5px;
+    color: var(--blue);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .hero-bio {
+    font-size: 11px;
+    color: var(--ink-muted);
+    line-height: 1.25;
+  }
+  .hero-owner-tag {
+    position: absolute;
+    top: -7px;
+    right: 6px;
+    font-size: 10px;
+    font-weight: 800;
+    color: #fff;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+
+  /* ================= GAME SCREEN ================= */
+  #screen-game {
+    height: 100vh;
+    height: 100dvh;
+    padding: 6px 10px;
+    gap: 6px;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 5px 12px;
+    flex-shrink: 0;
+  }
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .game-logo {
+    font-size: 15px;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+  .pill {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .pill-round { background: var(--blue-soft); color: var(--blue); }
+  .pill-mode-std { background: var(--green-soft); color: var(--green); }
+  .pill-mode-hard { background: var(--red-soft); color: var(--red); }
+  .pill-save { background: var(--gold-soft); color: #8c6200; border: 1px solid #e4cb86; }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .btn-mini {
+    padding: 5px 9px;
+    font-size: 12px;
+    background: var(--bg-hanji);
+    border: 1px solid var(--border);
+    color: var(--ink);
+  }
+  .btn-mini:hover { background: var(--bg-panel); }
+
+  .game-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 270px;
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+  }
+  @media (max-width: 920px) {
+    .game-main { grid-template-columns: 1fr; grid-template-rows: 1fr 165px; }
+  }
+
+  /* 7x7 Board */
+  .board-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    min-width: 0;
+  }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-template-rows: repeat(7, 1fr);
+    gap: 4px;
+    width: 100%;
+    height: 100%;
+    max-width: 980px;
+    background: #d8ccb4;
+    border: 2px solid #9d8b6f;
+    border-radius: 14px;
+    padding: 5px;
+    box-shadow: var(--shadow);
+  }
+
+  .tile {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 3px 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: box-shadow 0.15s, transform 0.12s;
+  }
+  .tile:hover { box-shadow: inset 0 0 0 2px var(--blue); }
+  .tile.active-tile {
+    box-shadow: 0 0 0 3px var(--gold), inset 0 0 0 2px var(--gold);
+    z-index: 3;
+  }
+  .tile.selectable-tile {
+    animation: pulseSelect 1s infinite;
+    cursor: pointer;
+    z-index: 4;
+  }
+  @keyframes pulseSelect {
+    0%, 100% { box-shadow: 0 0 0 2px var(--blue); }
+    50% { box-shadow: 0 0 0 4px var(--red); }
+  }
+
+  .tile-bar {
+    height: 5px;
+    width: 100%;
+    border-radius: 4px;
+    margin-bottom: 2px;
+    flex-shrink: 0;
+  }
+  .reg-kr { background: #2c6e91; }
+  .reg-man { background: #3b7a57; }
+  .reg-cn { background: #b54527; }
+  .reg-over { background: #744c9e; }
+  .reg-spec { background: #c58f17; }
+  .reg-jail { background: #5a5248; }
+  .reg-alert { background: #a81c1c; }
+
+  .tile-name {
+    font-size: clamp(9.5px, 1.05vw, 12px);
+    font-weight: 800;
+    line-height: 1.15;
+    text-align: center;
+    word-break: keep-all;
+  }
+  .tile-sub {
+    font-size: clamp(8.5px, 0.9vw, 10.5px);
+    color: var(--ink-muted);
+    text-align: center;
+    line-height: 1.1;
+  }
+  .tile-owner-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 10px;
+    font-weight: 800;
+    color: #fff;
+    border-radius: 4px;
+    padding: 1px 4px;
+    margin-top: 1px;
+  }
+  .tile-tokens {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 2px;
+    min-height: 18px;
+    flex-wrap: wrap;
+  }
+  .token {
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.35);
+    transition: transform 0.2s;
+  }
+  .token.cur-turn { transform: scale(1.18); box-shadow: 0 0 0 2px #111; }
+
+  /* Center Hub (5x5 inside 7x7) */
+  .board-center {
+    grid-column: 2 / 7;
+    grid-row: 2 / 7;
+    background: linear-gradient(160deg, #fcf9f0 0%, #f1e6d2 100%);
+    border: 1.5px solid #bfa988;
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .gauges {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .gauge-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 6px 9px;
+  }
+  .gauge-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .gauge-track {
+    height: 11px;
+    background: #e5dcc9;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .gauge-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.4s ease;
+  }
+  .fill-lib { background: linear-gradient(90deg, #1e4b85, #2d8a64); }
+  .fill-alert { background: linear-gradient(90deg, #d97706, #b52b27); }
+
+  .center-turn-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 12px;
+    flex: 1;
+    min-height: 0;
+  }
+  .turn-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .turn-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 900;
+    margin-bottom: 4px;
+  }
+  .turn-skill {
+    font-size: 12px;
+    color: var(--blue);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .turn-status {
+    font-size: 12px;
+    color: var(--ink-muted);
+    line-height: 1.35;
+  }
+
+  .dice-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .dice-pair {
+    display: flex;
+    gap: 8px;
+  }
+  .die {
+    width: 48px;
+    height: 48px;
+    background: #fff;
+    border: 2px solid #443c32;
+    border-radius: 10px;
+    box-shadow: 0 3px 0 #8a7c69;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    padding: 5px;
+    gap: 2px;
+  }
+  .die.rolling { animation: shakeDie 0.14s infinite; }
+  @keyframes shakeDie {
+    0% { transform: rotate(-10deg) scale(1.04); }
+    50% { transform: rotate(10deg) scale(0.96); }
+    100% { transform: rotate(-10deg) scale(1.04); }
+  }
+  .pip {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #24211c;
+    align-self: center;
+    justify-self: center;
+    opacity: 0;
+  }
+  .pip.on { opacity: 1; }
+  .die.double-glow { border-color: var(--red); box-shadow: 0 0 10px rgba(181, 43, 39, 0.45); }
+  .die.double-glow .pip.on { background: var(--red); }
+
+  .btn-roll {
+    padding: 9px 18px;
+    font-size: 14px;
+    background: linear-gradient(135deg, #1e4b85, #163763);
+    color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 3px 8px rgba(30, 75, 133, 0.3);
+    min-width: 132px;
+  }
+
+  .center-log {
+    background: rgba(255, 253, 247, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 9px;
+    height: 76px;
+    overflow-y: auto;
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+  /* 휴대폰 화면 보정 */
+  @media (max-width: 600px) {
+    .topbar { flex-wrap: wrap; padding: 5px 8px; }
+    .game-logo, .pill-save { display: none; }
+    .topbar-right { flex-wrap: wrap; }
+    .btn-mini { padding: 4px 7px; font-size: 11px; }
+    .board { gap: 2px; padding: 3px; }
+    .board-center { padding: 5px; gap: 4px; }
+    .gauges { grid-template-columns: 1fr; gap: 3px; }
+    .gauge-box { padding: 3px 6px; }
+    .gauge-head { font-size: 10.5px; margin-bottom: 2px; }
+    .gauge-track { height: 8px; }
+    .center-turn-box { flex-direction: column; justify-content: center; padding: 5px; gap: 4px; }
+    .turn-info { flex: 0 0 auto; text-align: center; }
+    .turn-skill, .turn-status { display: none; }
+    .turn-badge { font-size: 12px; margin-bottom: 0; }
+    .die { width: 34px; height: 34px; padding: 3px; }
+    .pip { width: 6px; height: 6px; }
+    .btn-roll { min-width: 0; padding: 7px 10px; font-size: 12px; }
+    .center-log { height: 44px; font-size: 10px; padding: 3px 6px; }
+  }
+
+  .log-item { border-bottom: 1px dashed #e5dac6; padding: 2px 0; }
+  .log-item:last-child { border-bottom: none; }
+
+  /* Right Sidebar */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .team-card {
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 11px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .team-card.active-team {
+    border-color: var(--blue);
+    box-shadow: 0 3px 10px rgba(30, 75, 133, 0.16);
+    background: #fff;
+  }
+  .tc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .tc-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 900;
+  }
+  .tc-hero {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    background: var(--bg-hanji);
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+  .tc-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    text-align: center;
+  }
+  .tc-stat {
+    background: var(--bg-hanji);
+    border-radius: 6px;
+    padding: 3px 4px;
+  }
+  .tc-stat span { display: block; font-size: 10px; color: var(--ink-muted); }
+  .tc-stat strong { font-size: 12.5px; }
+  .tc-flags {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  .flag-jail { background: var(--red-soft); color: var(--red); padding: 1px 6px; border-radius: 4px; }
+  .flag-ally { background: var(--green-soft); color: var(--green); padding: 1px 6px; border-radius: 4px; }
+  .flag-fund {
+    background: var(--gold-soft);
+    border: 1px solid #e2c97e;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 800;
+  }
+
+  /* ================= MODAL & TOAST ================= */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(25, 22, 18, 0.58);
+    backdrop-filter: blur(2px);
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.28);
+    width: 100%;
+    max-width: 540px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1.5px solid var(--bg-panel);
+    padding-bottom: 8px;
+  }
+  .modal-title { font-size: 17px; font-weight: 900; margin: 0; }
+  .modal-tag {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+  .modal-body { font-size: 14px; line-height: 1.55; }
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 10px;
+  }
+  .quiz-opt-btn {
+    text-align: left;
+    padding: 10px 12px;
+    background: var(--bg-hanji);
+    border: 1.5px solid var(--border);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .quiz-opt-btn:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-soft); }
+  .quiz-opt-btn.eliminated { opacity: 0.28; text-decoration: line-through; pointer-events: none; }
+  .quiz-opt-btn.correct { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+  .quiz-opt-btn.wrong { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+
+  .explain-box {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--bg-panel);
+    font-size: 13px;
+    line-height: 1.5;
+    border-left: 4px solid var(--blue);
+  }
+
+  .dilemma-btn {
+    width: 100%;
+    text-align: left;
+    padding: 11px 13px;
+    background: var(--bg-hanji);
+    border: 1.5px solid var(--border);
+    color: var(--ink);
+    margin-top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .dilemma-btn:hover { border-color: var(--blue); background: var(--blue-soft); }
+  .dilemma-btn small { font-weight: 600; color: var(--ink-muted); font-size: 12px; }
+
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(36, 33, 28, 0.92);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    z-index: 99;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .result-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+  .result-table th, .result-table td {
+    border: 1px solid var(--border);
+    padding: 7px 6px;
+    text-align: center;
+  }
+  .result-table th { background: var(--bg-panel); }
+</style>
+</head>
+<body>
+
+<!-- ==================== 1. PASSCODE SCREEN ==================== -->
+<section id="screen-passcode" class="screen">
+  <div class="passcode-card">
+    <span class="passcode-badge">교실 체험 전용 · v3</span>
+    <h1>🇰🇷 1919 광복의 길</h1>
+    <p class="passcode-hint" id="passcode-hint-text">학급 입장 암호를 입력하세요.</p>
+    <div class="passcode-display" id="passcode-dots"></div>
+    <div class="passcode-err" id="passcode-err"></div>
+    <div class="keypad" id="keypad">
+      <button data-key="1">1</button>
+      <button data-key="2">2</button>
+      <button data-key="3">3</button>
+      <button data-key="4">4</button>
+      <button data-key="5">5</button>
+      <button data-key="6">6</button>
+      <button data-key="7">7</button>
+      <button data-key="8">8</button>
+      <button data-key="9">9</button>
+      <button class="key-del" data-key="del">지움</button>
+      <button data-key="0">0</button>
+      <button class="key-ok" data-key="ok">입장</button>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 2. SETUP SCREEN ==================== -->
+<section id="screen-setup" class="screen">
+  <div class="setup-header">
+    <div class="setup-title">
+      <h1>🇰🇷 1919 광복의 길: 독립거점 작전</h1>
+      <p>24칸 국내외 거점 · 주사위 2개 · 독립운동가 12인 · 반협력 광복 게이지 &amp; 일제 경계도</p>
+    </div>
+    <div class="setup-actions">
+      <button class="btn-ghost" id="btn-rules-setup">📖 규칙 보기</button>
+      <button class="btn-ghost" id="btn-sound-setup">🔊 소리 ON</button>
+      <button class="btn-ghost" id="btn-fs-setup">⛶ 전체화면</button>
+      <button class="btn-primary" id="btn-start-game">🚀 작전 시작</button>
+    </div>
+  </div>
+
+  <div class="resume-banner" id="resume-banner">
+    <div class="resume-info" id="resume-info-text"></div>
+    <div style="display:flex; gap:6px;">
+      <button class="btn-primary" id="btn-resume-save">▶ 이어하기</button>
+      <button class="btn-ghost" id="btn-clear-save">🗑 저장 삭제</button>
+    </div>
+  </div>
+
+  <div class="setup-body">
+    <div class="panel">
+      <h2>⚙️ 작전 설정 <button class="btn-mini" id="btn-random-heroes">🎲 빠른 랜덤 배정</button></h2>
+
+      <div class="opt-group">
+        <label>참여 모둠 수 (한 기기 돌려쓰기)</label>
+        <div class="opt-row" id="opt-teams">
+          <button class="btn-opt" data-val="2">2모둠</button>
+          <button class="btn-opt" data-val="3">3모둠</button>
+          <button class="btn-opt selected" data-val="4">4모둠</button>
+        </div>
+      </div>
+
+      <div class="opt-group">
+        <label>진행 라운드 (40분 수업 추천: 8라운드)</label>
+        <div class="opt-row" id="opt-rounds">
+          <button class="btn-opt" data-val="6">6R</button>
+          <button class="btn-opt selected" data-val="8">8R</button>
+          <button class="btn-opt" data-val="10">10R</button>
+          <button class="btn-opt" data-val="12">12R</button>
+        </div>
+      </div>
+
+      <div class="opt-group">
+        <label>난이도 선택</label>
+        <div class="opt-row" id="opt-diff">
+          <button class="btn-opt selected" data-val="standard">표준 모드</button>
+          <button class="btn-opt" data-val="hard">심화 도전 모드</button>
+        </div>
+      </div>
+
+      <div class="opt-group" style="flex:1; display:flex; flex-direction:column; min-height:0;">
+        <label>모둠별 독립운동가 배정 (모둠 클릭 후 오른쪽 인물 선택)</label>
+        <div class="team-slots" id="team-slots"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>🎖️ 독립운동가 12인 선택</h2>
+      <div class="filter-tabs" id="hero-filters">
+        <button class="filter-tab active" data-cat="전체">전체 (12)</button>
+        <button class="filter-tab" data-cat="임시정부·외교">임시정부·외교</button>
+        <button class="filter-tab" data-cat="무장투쟁">무장투쟁</button>
+        <button class="filter-tab" data-cat="의열·만세">의열·만세</button>
+        <button class="filter-tab" data-cat="여성·교육·문화">여성·교육·문화</button>
+      </div>
+      <div class="hero-grid" id="hero-grid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 3. GAME SCREEN ==================== -->
+<section id="screen-game" class="screen">
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="game-logo">🇰🇷 1919 광복의 길</span>
+      <span class="pill pill-round" id="pill-round">1 / 8 라운드</span>
+      <span class="pill pill-mode-std" id="pill-mode">표준 모드</span>
+      <span class="pill pill-save" id="pill-save">💾 자동저장 ON</span>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-mini" id="btn-rules-game">📖 규칙</button>
+      <button class="btn-mini" id="btn-sound-game">🔊 소리</button>
+      <button class="btn-mini" id="btn-fs-game">⛶ 전체화면</button>
+      <button class="btn-mini" id="btn-reset-game">↺ 초기화</button>
+    </div>
+  </header>
+
+  <main class="game-main">
+    <div class="board-wrap">
+      <div class="board" id="board">
+        <!-- 24 tiles injected via JS -->
+        <div class="board-center">
+          <div class="gauges">
+            <div class="gauge-box">
+              <div class="gauge-head">
+                <span style="color:var(--blue)">🕊️ 광복 게이지</span>
+                <span id="val-lib">0%</span>
+              </div>
+              <div class="gauge-track"><div class="gauge-fill fill-lib" id="bar-lib" style="width:0%"></div></div>
+            </div>
+            <div class="gauge-box">
+              <div class="gauge-head">
+                <span style="color:var(--red)">🚨 일제 경계도</span>
+                <span id="val-alert">0%</span>
+              </div>
+              <div class="gauge-track"><div class="gauge-fill fill-alert" id="bar-alert" style="width:0%"></div></div>
+            </div>
+          </div>
+
+          <div class="center-turn-box">
+            <div class="turn-info">
+              <div class="turn-badge" id="center-turn-badge">1모둠 차례</div>
+              <div class="turn-skill" id="center-turn-skill"></div>
+              <div class="turn-status" id="center-turn-status">주사위 2개를 굴려 독립운동 거점으로 이동하세요.</div>
+            </div>
+            <div class="dice-area">
+              <div class="dice-pair">
+                <div class="die" id="die1"></div>
+                <div class="die" id="die2"></div>
+              </div>
+              <button class="btn-roll" id="btn-roll">🎲 주사위 굴리기</button>
+            </div>
+          </div>
+
+          <div class="center-log" id="center-log"></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="flag-fund">
+        <span>💰 공동 모금함 누적액</span>
+        <span id="val-fund">100원</span>
+      </div>
+      <div id="team-cards" style="display:flex; flex-direction:column; gap:7px;"></div>
+    </aside>
+  </main>
+</section>
+
+<!-- ==================== MODAL & TOAST ==================== -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal-box" id="modal-box">
+    <div class="modal-header">
+      <h3 class="modal-title" id="modal-title">안내</h3>
+      <span class="modal-tag" id="modal-tag">알림</span>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-actions" id="modal-actions"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   [교사 설정 영역] 학급 입장 암호와 힌트를 자유롭게 수정하세요.
+   ========================================================= */
+const CONFIG = {
+  enablePasscode: true,                      // false로 바꾸면 암호 없이 바로 시작
+  passcode: '1919',                          // 학급 입장 암호 (숫자 권장)
+  passcodeHint: '힌트: 3·1운동이 일어난 해 (숫자 4자리)',
+  storageKey: 'liberation_road_1919_v3_save',
+  passSessionKey: 'liberation_road_1919_v3_auth'
+};
+
+/* =========================================================
+   1. 사운드 합성 모듈 (Web Audio API, 외부 파일 0%)
+   ========================================================= */
+const Sound = {
+  enabled: true,
+  ctx: null,
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+  },
+  beep(freq, dur, type = 'sine', vol = 0.12, delay = 0) {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur);
+  },
+  play(kind) {
+    if (!this.enabled) return;
+    if (kind === 'click') this.beep(520, 0.06, 'triangle', 0.08);
+    else if (kind === 'dice') {
+      this.beep(320, 0.05, 'square', 0.06, 0);
+      this.beep(420, 0.05, 'square', 0.06, 0.06);
+      this.beep(540, 0.07, 'square', 0.06, 0.12);
+    } else if (kind === 'step') this.beep(440, 0.04, 'sine', 0.07);
+    else if (kind === 'build') {
+      this.beep(523, 0.09, 'triangle', 0.11, 0);
+      this.beep(659, 0.12, 'triangle', 0.11, 0.09);
+      this.beep(784, 0.16, 'triangle', 0.11, 0.18);
+    } else if (kind === 'correct') {
+      this.beep(587, 0.09, 'sine', 0.12, 0);
+      this.beep(880, 0.18, 'sine', 0.12, 0.1);
+    } else if (kind === 'wrong') {
+      this.beep(220, 0.15, 'sawtooth', 0.1, 0);
+      this.beep(175, 0.22, 'sawtooth', 0.1, 0.14);
+    } else if (kind === 'alarm') {
+      this.beep(620, 0.14, 'sawtooth', 0.11, 0);
+      this.beep(420, 0.14, 'sawtooth', 0.11, 0.15);
+      this.beep(620, 0.14, 'sawtooth', 0.11, 0.30);
+    } else if (kind === 'win') {
+      [523, 659, 784, 1046].forEach((f, i) => this.beep(f, 0.18, 'triangle', 0.13, i * 0.12));
+    }
+  }
+};
+
+/* =========================================================
+   2. 정적 게임 데이터 (독립운동가 12인, 24칸 보드, 32퀴즈, 16밀서)
+   ========================================================= */
+const TEAM_COLORS = ['#1e4b85', '#b52b27', '#2d6a4f', '#7a3e9d'];
+
+const HEROES = [
+  { id: 'kimgu', name: '김구', cat: '임시정부·외교', skill: '출발지 완주 보너스 +50원, 임시정부/상하이 계열 비용 25% 할인', bio: '대한민국 임시정부 주석 · 한인애국단 조직' },
+  { id: 'anchangho', name: '안창호', cat: '임시정부·외교', skill: '거점 설립·강화 시 광복 게이지 추가 +2% 및 기여도 +5', bio: '신민회·흥사단 창립 · 실력양성·독립외교' },
+  { id: 'chosoang', name: '조소앙', cat: '임시정부·외교', skill: '타 모둠 거점 연대 후원금 40% 감면, 모금함 보상 +30원', bio: '삼균주의 제창 · 임시정부 건국강령 기초' },
+  { id: 'hongbeomdo', name: '홍범도', cat: '무장투쟁', skill: '만주 거점 비용 25% 할인, 주사위 합 9 이상 시 군자금 +35원', bio: '대한독립군 총사령관 · 봉오동 전투 대승' },
+  { id: 'kimjwajin', name: '김좌진', cat: '무장투쟁', skill: '만주 거점 강화 시 기여도 +12, 대탄압 피해 50% 방어', bio: '북로군정서 총사령관 · 청산리 대첩 주역' },
+  { id: 'jicheongcheon', name: '지청천', cat: '무장투쟁', skill: '주사위 더블 발동 시 기여도 +10 & 경계도 -5%', bio: '한국광복군 총사령관 · 무장독립군 지휘' },
+  { id: 'anjunggeun', name: '안중근', cat: '의열·만세', skill: '퀴즈 정답 시 군자금 +30원 & 광복 게이지 +2% 추가', bio: '하얼빈 의거 · 동양평화론 저술' },
+  { id: 'yunbonggil', name: '윤봉길', cat: '의열·만세', skill: '일제 검문소에서 경계도 상승 절반 & 통과 보상 2배', bio: '상하이 훙커우 공원 의거 · 한인애국단' },
+  { id: 'kimwonbong', name: '김원봉', cat: '의열·만세', skill: '비밀 밀서 이벤트 시 군자금 +25원 보너스', bio: '의열단·조선의용대 조직 · 광복군 부사령관' },
+  { id: 'yugwansun', name: '유관순', cat: '여성·교육·문화', skill: '국내 거점 비용 25% 할인, 서대문 형무소 퀴즈 힌트 무료', bio: '천안 아우내장터 만세운동 주도' },
+  { id: 'namjahyeon', name: '남자현', cat: '여성·교육·문화', skill: '타 모둠과 연대 시 양 팀 기여도 +8 추가 & 동맹 카드 1장 시작', bio: '만주 독립군 지원 및 외교 투쟁 전개' },
+  { id: 'jusigyeong', name: '주시경', cat: '여성·교육·문화', skill: '모든 퀴즈 힌트 무료 사용(20원 절약) 및 정답 기여도 +8', bio: '한글 연구·보급 · 국어연구학회 창립' }
+];
+
+// 7x7 outer ring positions (clockwise from top-left)
+const TILE_COORDS = [
+  [1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[1,7],
+  [2,7],[3,7],[4,7],[5,7],[6,7],[7,7],
+  [7,6],[7,5],[7,4],[7,3],[7,2],[7,1],
+  [6,1],[5,1],[4,1],[3,1],[2,1]
+];
+
+const TILES = [
+  { id: 0, type: 'start', region: '특수', cls: 'reg-spec', name: '3·1운동 출발', sub: '완주 +120원' },
+  { id: 1, type: 'base', region: '국내', cls: 'reg-kr', name: '탑골공원', cost: 80, desc: '1919년 3월 1일 독립선언서 낭독과 만세 시위의 출발지' },
+  { id: 2, type: 'base', region: '국내', cls: 'reg-kr', name: '아우내장터', cost: 90, desc: '충남 천안에서 유관순 열사가 주도한 만세운동 현장' },
+  { id: 3, type: 'secret', region: '특수', cls: 'reg-spec', name: '비밀 밀서', sub: '사건/선택' },
+  { id: 4, type: 'base', region: '국내', cls: 'reg-kr', name: '평양 만세거리', cost: 100, desc: '서북 지역 전역으로 3·1운동 열기를 확산시킨 거점' },
+  { id: 5, type: 'base', region: '국내', cls: 'reg-kr', name: '대구 국채보상', cost: 100, desc: '1907년 나라 빚을 갚아 주권을 지키려 시작한 민족운동 본부' },
+  { id: 6, type: 'jail', region: '특수', cls: 'reg-jail', name: '서대문 형무소', sub: '구금/퀴즈탈출' },
+  { id: 7, type: 'base', region: '만주', cls: 'reg-man', name: '신흥무관학교', cost: 120, desc: '서간도 삼원보에 설립되어 수많은 독립군 간부를 양성한 학교' },
+  { id: 8, type: 'base', region: '만주', cls: 'reg-man', name: '봉오동 계곡', cost: 130, desc: '1920년 6월 홍범도 등의 독립군 연합부대가 대승을 거둔 곳' },
+  { id: 9, type: 'fund', region: '특수', cls: 'reg-spec', name: '군자금 모금함', sub: '획득/기부' },
+  { id: 10, type: 'base', region: '만주', cls: 'reg-man', name: '청산리 어랑촌', cost: 140, desc: '1920년 10월 김좌진·홍범도 연합부대가 일본군을 크게 격파한 격전지' },
+  { id: 11, type: 'secret', region: '특수', cls: 'reg-spec', name: '비밀 밀서', sub: '사건/선택' },
+  { id: 12, type: 'network', region: '특수', cls: 'reg-spec', name: '임시정부 연락망', sub: '원하는 칸 이동' },
+  { id: 13, type: 'base', region: '중국', cls: 'reg-cn', name: '상하이 조계지', cost: 150, desc: '1919년 4월 대한민국 임시정부가 수립되어 독립운동을 지휘한 곳' },
+  { id: 14, type: 'base', region: '중국', cls: 'reg-cn', name: '훙커우 공원', cost: 150, desc: '1932년 윤봉길 의사가 일제 수뇌부를 겨냥한 의거를 단행한 곳' },
+  { id: 15, type: 'checkpoint', region: '경계', cls: 'reg-alert', name: '일제 검문소', sub: '돌파 퀴즈' },
+  { id: 16, type: 'base', region: '중국', cls: 'reg-cn', name: '충칭 임시정부', cost: 160, desc: '1940년 임시정부가 정착해 한국광복군을 창설한 마지막 청사' },
+  { id: 17, type: 'base', region: '중국', cls: 'reg-cn', name: '시안 광복군', cost: 160, desc: '국내 진공 작전을 준비하며 특수 훈련을 진행한 광복군 거점' },
+  { id: 18, type: 'rally', region: '특수', cls: 'reg-spec', name: '만세 연대광장', sub: '전 모둠 보너스' },
+  { id: 19, type: 'base', region: '국외', cls: 'reg-over', name: '하얼빈 역', cost: 170, desc: '1909년 안중근 의사가 이토 히로부미를 처단해 독립 의지를 알린 곳' },
+  { id: 20, type: 'secret', region: '특수', cls: 'reg-spec', name: '비밀 밀서', sub: '사건/선택' },
+  { id: 21, type: 'base', region: '국외', cls: 'reg-over', name: '연해주 신한촌', cost: 170, desc: '블라디보스토크 한인 마을이자 권업회·대한국민의회 활동 중심지' },
+  { id: 22, type: 'press', region: '특수', cls: 'reg-spec', name: '독립신문 인쇄소', sub: '역사 퀴즈 도전' },
+  { id: 23, type: 'base', region: '국외', cls: 'reg-over', name: '하와이 국민회', cost: 180, desc: '미주 한인들이 독립자금을 모아 임시정부와 독립군을 후원한 거점' }
+];
+
+const LEVEL_NAMES = ['', '연락소', '비밀기지', '핵심거점'];
+
+// 32 Quizzes (16 standard + 16 hard), 4 options each
+const QUIZZES = [
+  // Standard (16)
+  { hard: false, q: '1919년 3월 1일, 민족 대표들과 시민·학생들이 전국적으로 펼친 비폭력 독립 만세 운동은?', opts: ['국채보상운동', '6·10만세운동', '3·1운동', '광주학생항일운동'], ans: 2, exp: '3·1운동은 1919년 3월 1일 시작되어 전국과 해외로 퍼졌으며 대한민국 임시정부 수립의 계기가 되었습니다.' },
+  { hard: false, q: '3·1운동의 결과로 1919년 4월 중국 상하이에 세워진 우리 민족의 대표 정부는?', opts: ['신민회', '조선총독부', '대한민국 임시정부', '대한제국'], ans: 2, exp: '상하이에 수립된 대한민국 임시정부는 삼권분립에 바탕을 둔 민주공화정 정부였습니다.' },
+  { hard: false, q: '1909년 10월 26일, 중국 하얼빈 역에서 이토 히로부미를 처단한 독립운동가는?', opts: ['윤봉길', '김구', '안중근', '이봉창'], ans: 2, exp: '안중근 의사는 대한의군 참모중장 자격으로 의거를 단행하고 옥중에서 동양평화론을 저술했습니다.' },
+  { hard: false, q: '1919년 충남 천안 아우내장터에서 만세 시위를 주도하고 서대문 형무소에서 순국한 열사는?', opts: ['유관순', '남자현', '권기옥', '박차정'], ans: 0, exp: '유관순 열사는 고향 천안으로 내려가 태극기를 제작·배포하며 아우내장터 만세운동을 이끌었습니다.' },
+  { hard: false, q: '1920년 6월, 홍범도 장군 등이 이끈 독립군 연합부대가 일본군을 크게 물리친 전투는?', opts: ['대전자령 전투', '봉오동 전투', '자유시 참변', '쌍성보 전투'], ans: 1, exp: '봉오동 전투는 1920년 6월 만주 봉오동에서 독립군이 일본 정규군을 상대로 거둔 첫 큰 승리입니다.' },
+  { hard: false, q: '1920년 10월, 김좌진의 북로군정서와 홍범도의 대한독립군 등이 연합해 대승을 거둔 전투는?', opts: ['봉오동 전투', '청산리 대첩', '영릉가 전투', '동경 의거'], ans: 1, exp: '청산리 대첩은 백운평·어랑촌 등지에서 6일간 이어진 독립전쟁 사상 최대 규모의 승리입니다.' },
+  { hard: false, q: '1932년 4월, 상하이 훙커우 공원에서 일제 수뇌부를 향해 물통 모양 폭탄을 던진 인물은?', opts: ['김상옥', '윤봉길', '나석주', '이봉창'], ans: 1, exp: '윤봉길 의사의 훙커우 공원 의거는 침체되었던 임시정부에 활력을 불어넣고 중국의 적극적 지원을 이끌어냈습니다.' },
+  { hard: false, q: '대한민국 임시정부가 1940년 충칭에서 창설한 공식 정규 군대의 이름은?', opts: ['대한독립군', '한국광복군', '의열단', '조선의용군'], ans: 1, exp: '한국광복군은 지청천을 총사령관으로 삼아 연합군과 함께 대일 항전을 준비했습니다.' },
+  { hard: false, q: '이회영·이상룡 등이 만주 서간도 삼원보에 세워 수많은 독립군 간부를 길러낸 학교는?', opts: ['대성학교', '배재학당', '오산학교', '신흥무관학교'], ans: 3, exp: '신흥강습소로 출발해 신흥무관학교로 발전했으며, 졸업생들은 봉오동·청산리 전투의 주축이 되었습니다.' },
+  { hard: false, q: '김구가 침체된 임시정부에 활력을 불어넣기 위해 1931년 조직한 비밀 의열 단체는?', opts: ['신민회', '흥사단', '독립협회', '한인애국단'], ans: 3, exp: '한인애국단 소속으로 이봉창 의사의 도쿄 의거와 윤봉길 의사의 상하이 의거가 전개되었습니다.' },
+  { hard: false, q: '일제강점기 우리말과 글을 지키기 위해 한글 맞춤법 통일안을 만들고 『우리말 큰사전』 편찬을 추진한 단체는?', opts: ['신간회', '조선어학회', '형평사', '물산장려회'], ans: 1, exp: '조선어학회(전신 조선어연구회는 1926년 가갸날을 제정)는 한글 맞춤법 통일안을 만들고 우리말 큰사전을 편찬하다 1942년 일제의 탄압(조선어학회 사건)을 받았습니다.' },
+  { hard: false, q: '1907년 대구에서 시작되어 국민들이 담배를 끊고 돈을 모아 나라 빚을 갚으려 한 운동은?', opts: ['농촌계몽운동', '문자보급운동', '물산장려운동', '국채보상운동'], ans: 3, exp: '국채보상운동은 일본에 진 1,300만 원의 빚을 국민 성금으로 갚아 경제적 주권을 지키려 한 운동입니다.' },
+  { hard: false, q: '1929년 전남 나주역에서 한국 여학생을 희롱한 사건을 계기로 전국으로 확산된 학생 운동은?', opts: ['광주학생항일운동', '3·1운동', '브나로드 운동', '6·10만세운동'], ans: 0, exp: '광주학생항일운동은 3·1운동 이후 일제강점기 최대 규모의 항일 민족운동으로 번졌습니다.' },
+  { hard: false, q: '대한민국 임시정부가 국내와 비밀리에 연락하고 독립자금을 모으기 위해 운영한 조직은?', opts: ['집강소', '연통제와 교통국', '만민공동회', '대한자강회'], ans: 1, exp: '임시정부는 국내 비밀 행정망인 연통제와 통신·자금 전달망인 교통국을 통해 국내외를 연결했습니다.' },
+  { hard: false, q: '1919년 11월 김원봉 등이 만주 길림성에서 결성해 일제 요인과 식민 통치 기관을 공격한 단체는?', opts: ['보안회', '의열단', '천도교', '신간회'], ans: 1, exp: '의열단은 김익상·김상옥·나석주 등 수많은 의열 투쟁을 벌이며 일제에 큰 타격을 입혔습니다.' },
+  { hard: false, q: '안창호와 양기탁 등이 1907년 국권 회복과 공화정 수립을 목표로 결성한 비밀 결사는?', opts: ['독립협회', '신민회', '대한협회', '헌정연구회'], ans: 1, exp: '신민회는 교육·산업 진흥과 더불어 만주에 독립운동 기지(삼원보)를 건설하는 장기 전략을 추진했습니다.' },
+
+  // Hard (16)
+  { hard: true, q: '조소앙이 제창하고 1941년 대한민국 임시정부 건국강령의 기본 이념이 된 사상은?', opts: ['동도서기론', '삼균주의', '실학사상', '위정척사론'], ans: 1, exp: '삼균주의는 정치·경제·교육의 균등을 통해 개인·민족·국가 간의 평등을 이루자는 건국 이념입니다.' },
+  { hard: true, q: '1927년 비타협적 민족주의 진영과 사회주의 진영이 힘을 합쳐 결성한 일제강점기 최대 합법 민족유일당은?', opts: ['신간회', '정우회', '근우회', '조선민흥회'], ans: 0, exp: '신간회는 "민족적 단결을 공고히 함"을 강령으로 삼아 광주학생항일운동 진상조사단 파견 등 다양한 활동을 펼쳤습니다.' },
+  { hard: true, q: '1919년 2월 8일, 일본 도쿄에서 조선인 유학생들이 모여 발표해 3·1운동의 도화선이 된 선언은?', opts: ['기미독립선언', '대한독립선언', '2·8독립선언', '무오독립선언'], ans: 2, exp: '도쿄 조선청년독립단이 발표한 2·8독립선언은 국내에 전해져 3·1운동 준비를 크게 앞당겼습니다.' },
+  { hard: true, q: '1945년 한국광복군이 미국 전략첩보국(OSS)과 협력해 추진했던 군사 작전 계획은?', opts: ['인천 상륙 작전', '국내 진공 작전', '간도 참변 반격', '자유시 진격 작전'], ans: 1, exp: '한국광복군은 시안 등지에서 특수 훈련을 받고 국내 정진군을 편성했으나, 출격 직전 일제가 항복했습니다.' },
+  { hard: true, q: '1932년 1월 일본 도쿄 사쿠라다몬 앞에서 일왕의 마차에 폭탄을 던진 한인애국단 단원은?', opts: ['이봉창', '강우규', '박열', '조명하'], ans: 0, exp: '이봉창 의사의 도쿄 의거는 일제 심장부에 충격을 주었으며 이후 윤봉길 의거로 이어졌습니다.' },
+  { hard: true, q: '1923년 의열단의 활동 지침을 담아 신채호가 작성한 선언문의 이름은?', opts: ['건국강령', '독립선언서', '대동단결선언', '조선혁명선언'], ans: 3, exp: '신채호는 『조선혁명선언』에서 타협 없는 민중 직접 혁명을 강조하며 의열단의 사상적 토대를 세웠습니다.' },
+  { hard: true, q: '1926년 순종의 인산일(장례일)을 기해 학생들과 사회주의·민족주의 세력이 추진한 만세 운동은?', opts: ['암태도 소작쟁의', '원산총파업', '6·10만세운동', '3·1운동'], ans: 2, exp: '6·10만세운동은 준비 과정에서 민족주의와 사회주의 세력이 연대하며 훗날 신간회 결성의 밑거름이 되었습니다.' },
+  { hard: true, q: '1919년 9월, 65세의 고령으로 새로 부임하던 사이토 마코토 총독에게 폭탄을 투척한 의사는?', opts: ['나석주', '송학선', '김익상', '강우규'], ans: 3, exp: '강우규 의사는 남대문역(현 서울역) 광장에서 폭탄을 던지며 "단두대 위에 서니 오히려 봄바람이 인다"는 유언을 남겼습니다.' },
+  { hard: true, q: '1930년대 초 지청천이 이끈 한국독립군이 중국 호로군과 연합해 일본군을 격파한 대표 전투는?', opts: ['봉오동 전투', '쌍성보·대전자령 전투', '청산리 대첩', '남만주 진격전'], ans: 1, exp: '한국독립군은 쌍성보, 사도하자, 대전자령 전투에서 한·중 연합작전으로 큰 전과를 올렸습니다.' },
+  { hard: true, q: '1927년 신간회의 자매 단체로 결성되어 여성의 권익 신장과 항일 운동에 앞장선 전국적 여성 단체는?', opts: ['근우회', '조선여자교육회', '송죽회', '애국부인회'], ans: 0, exp: '근우회는 신간회의 자매 단체로 1927년 창립되어 여성 계몽과 항일 운동에 앞장섰습니다.' },
+  { hard: true, q: '대한민국 임시정부가 외교 활동을 위해 미국 워싱턴에 설치한 공식 외교 기구는?', opts: ['파리위원부', '상하이 외무국', '대한인국민회', '구미위원부'], ans: 3, exp: '구미위원부는 미국과 유럽을 대상으로 독립 청원, 홍보, 독립공채 발행 등의 외교·자금 활동을 펼쳤습니다.' },
+  { hard: true, q: '1938년 김원봉이 중국 한커우에서 창설해 중국 관내 최초의 한인 무장부대로 활동한 조직은?', opts: ['서로군정서', '조선의용대', '대한독립군단', '한국광복군'], ans: 1, exp: '조선의용대는 대일 선전 활동과 전투에 참여했으며, 일부는 1942년 한국광복군 제1지대로 합류했습니다.' },
+  { hard: true, q: '1920년대 초 조만식 등이 평양에서 시작해 "내 살림 내 것으로"를 외치며 전개한 경제 자립 운동은?', opts: ['국채보상운동', '물산장려운동', '브나로드 운동', '형평운동'], ans: 1, exp: '물산장려운동은 회사령 폐지와 관세 철폐로 일본 자본·상품이 밀려들자 토산품 애용과 민족 기업 육성을 목표로 전개되었습니다.' },
+  { hard: true, q: '안중근 의사가 여순(뤼순) 감옥에서 집필하며 한·중·일 세 나라의 평화 공존을 제시한 미완성 저서는?', opts: ['조선상고사', '동양평화론', '한국통사', '백범일지'], ans: 1, exp: '안중근 의사는 동양평화론에서 세 나라의 공동 평화회의와 공동 은행 설립 등 선구적 평화 구상을 담았습니다.' },
+  { hard: true, q: '1926년 동양척식주식회사와 조선식산은행에 폭탄을 던지며 식민지 경제 수탈 기관을 타격한 의열단원은?', opts: ['나석주', '장인환', '이재명', '김상옥'], ans: 0, exp: '나석주 의사는 식민지 토지·금융 수탈의 상징인 동양척식주식회사를 겨냥해 의거를 감행했습니다.' },
+  { hard: true, q: '일제가 1925년 독립운동가와 사회주의 운동을 탄압하기 위해 제정해 광범위하게 적용한 악법은?', opts: ['조선태형령', '치안유지법', '국가총동원법', '신문지법'], ans: 1, exp: '치안유지법은 국체 변혁과 사유재산 부정을 금지한다는 명목으로 수많은 독립운동가를 투옥하는 데 악용되었습니다.' }
+];
+
+// 16 Secret Letters (Events & Dilemmas)
+const SECRETS = [
+  {
+    title: '비밀 독립자금 수송 작전',
+    desc: '국내 상인들이 모은 독립자금을 상하이로 운반할 기회가 왔습니다. 어떤 경로를 택할까요?',
+    choices: [
+      { label: '위험하지만 빠른 국경 직통로 돌파', hint: '군자금 +100원, 광복 +5%, 단 일제 경계도 +12%', fn: (t) => { addMoney(t, 100); addLib(5); addAlert(12); return '직통로 돌파 성공! 군자금 +100원, 광복 +5%, 경계도 +12%'; } },
+      { label: '안전한 우회 연락망 이용', hint: '군자금 +55원, 경계도 변동 없음', fn: (t) => { addMoney(t, 55); return '안전하게 전달 완료! 군자금 +55원 획득'; } }
+    ]
+  },
+  {
+    title: '독립신문 야간 배포',
+    desc: '지하 인쇄소에서 갓 찍은 독립신문 500부가 도착했습니다.',
+    choices: [
+      { label: '도심 한복판에 대대적 배포', hint: '광복 게이지 +8%, 기여도 +15, 경계도 +14%', fn: (t) => { addLib(8); t.score += 15; addAlert(14); return '시민들의 독립 열기가 치솟았습니다! 광복 +8%, 기여도 +15, 경계도 +14%'; } },
+      { label: '학생 비밀 독서회에 은밀히 전달', hint: '광복 게이지 +4%, 기여도 +10, 경계도 -4%', fn: (t) => { addLib(4); t.score += 10; addAlert(-4); return '은밀한 전달에 성공했습니다! 광복 +4%, 기여도 +10, 경계도 -4%'; } }
+    ]
+  },
+  {
+    title: '밀정 발각 위기!',
+    desc: '조직 내부에 일제 밀정이 숨어든 정황이 포착되었습니다.',
+    choices: [
+      { label: '군자금 50원을 들여 즉시 암호·거점 체계 교체', hint: '군자금 -50원, 경계도 -10%', fn: (t) => { payMoney(t, 50); addAlert(-10); return '신속히 연락망을 정비해 위기를 넘겼습니다! 경계도 -10%'; } },
+      { label: '자금을 아끼고 조용히 감시만 유지', hint: '경계도 +15%, 다음 대탄압 위험 증가', fn: () => { addAlert(15); return '밀정이 일부 정보를 빼돌렸습니다. 일제 경계도 +15%'; } }
+    ]
+  },
+  {
+    title: '해외 동포의 감동적인 성금',
+    desc: '하와이와 멕시코의 한인 농장 노동자들이 품삯을 아껴 성금을 보내왔습니다.',
+    choices: [
+      { label: '우리 모둠 작전 자금으로 활용', hint: '군자금 +80원, 기여도 +5', fn: (t) => { addMoney(t, 80); t.score += 5; return '군자금 +80원, 기여도 +5를 얻었습니다.'; } },
+      { label: '전액 공동 광복 운동에 헌납', hint: '광복 게이지 +9%, 기여도 +20', fn: (t) => { addLib(9); t.score += 20; return '큰 연대의 힘! 광복 게이지 +9%, 기여도 +20 획득'; } }
+    ]
+  },
+  {
+    title: '비밀 동맹 증서 획득',
+    desc: '만주와 국내 독립운동 단체가 서로를 돕기로 약속한 비밀 동맹 증서를 받았습니다.',
+    choices: [
+      { label: '동맹 카드 보관 (형무소 즉시 탈출 / 검문소 면제)', hint: '동맹 카드 +1장, 기여도 +8', fn: (t) => { t.allyCards += 1; t.score += 8; return '동맹 카드 1장을 확보했습니다! (위기 시 자동/선택 사용)'; } }
+    ]
+  },
+  {
+    title: '일제 경찰의 불시 검문',
+    desc: '거리 곳곳에 일제 순사가 배치되었습니다. 신분증을 확인하려 합니다.',
+    choices: [
+      { label: '역사 퀴즈로 기지를 발휘해 돌파하기', hint: '정답 시 경계도 -8% & +40원, 오답 시 경계도 +12%', quizTrigger: true },
+      { label: '뒷골목으로 우회하며 군자금 40원 소모', hint: '군자금 -40원, 안전하게 통과', fn: (t) => { payMoney(t, 40); return '무사히 검문을 피해 빠져나왔습니다. (-40원)'; } }
+    ]
+  },
+  {
+    title: '한글 야학 개설',
+    desc: '우리말과 역사를 잊지 않도록 농촌 아이들을 위한 야학을 열었습니다.',
+    choices: [
+      { label: '교재비 40원 지원하고 야학 운영', hint: '군자금 -40원, 광복 +7%, 기여도 +18', fn: (t) => { payMoney(t, 40); addLib(7); t.score += 18; return '야학이 큰 호응을 얻었습니다! 광복 +7%, 기여도 +18'; } },
+      { label: '자원봉사로 소규모 한글 교실 운영', hint: '광복 +3%, 기여도 +8', fn: (t) => { addLib(3); t.score += 8; return '소규모 한글 교실이 열렸습니다! 광복 +3%, 기여도 +8'; } }
+    ]
+  },
+  {
+    title: '상하이 외교 특사 파견',
+    desc: '국제 사회에 한국의 독립 의지를 알릴 외교 문서를 작성했습니다.',
+    choices: [
+      { label: '외교 문서 발송 및 홍보', hint: '광복 게이지 +6%, 일제 경계도 -6%, 기여도 +12', fn: (t) => { addLib(6); addAlert(-6); t.score += 12; return '국제 여론이 움직입니다! 광복 +6%, 경계도 -6%, 기여도 +12'; } }
+    ]
+  },
+  {
+    title: '독립군 군복·식량 보급',
+    desc: '혹독한 만주의 겨울을 버티는 독립군 부대에 방한복이 시급합니다.',
+    choices: [
+      { label: '군자금 60원으로 방한복 대량 보급', hint: '군자금 -60원, 광복 +8%, 기여도 +22', fn: (t) => { payMoney(t, 60); addLib(8); t.score += 22; return '독립군의 사기가 크게 올랐습니다! 광복 +8%, 기여도 +22'; } },
+      { label: '공동 모금함에 30원만 보태기', hint: '군자금 -30원, 공동 모금함 +30원, 기여도 +10', fn: (t) => { payMoney(t, 30); state.fund += 30; t.score += 10; return '공동 모금함에 30원을 보탰습니다! 기여도 +10'; } }
+    ]
+  },
+  {
+    title: '비밀 연락망 암호 해독 성공',
+    desc: '일제 총독부의 이동 경로 정보를 미리 입수했습니다!',
+    choices: [
+      { label: '모든 모둠에 경보 공유', hint: '일제 경계도 -15%, 기여도 +12', fn: (t) => { addAlert(-15); t.score += 12; return '사전 대비 성공! 일제 경계도 -15%, 기여도 +12'; } }
+    ]
+  },
+  {
+    title: '국채보상·물산장려 연대 장터',
+    desc: '우리 물건을 쓰고 국산을 지키자는 시민 캠페인이 열렸습니다.',
+    choices: [
+      { label: '장터 참여 및 모금', hint: '모든 모둠 군자금 +35원, 광복 +4%', fn: () => { state.teams.forEach(tm => addMoney(tm, 35)); addLib(4); return '전 모둠 군자금 +35원, 광복 게이지 +4%!'; } }
+    ]
+  },
+  {
+    title: '비밀 문서 분실 위기',
+    desc: '이동 중 연락 문서 가방이 사라질 뻔했습니다!',
+    choices: [
+      { label: '재빨리 문서를 소각해 보안 유지', hint: '기여도 +5, 경계도 변동 없음', fn: (t) => { t.score += 5; return '동료들의 신원을 완벽히 지켜냈습니다! 기여도 +5'; } },
+      { label: '위험을 무릅쓰고 문서 회수 시도', hint: '50% 확률 +90원 & 광복 +6%, 실패 시 경계도 +16%', fn: (t) => {
+        if (Math.random() < 0.5) { addMoney(t, 90); addLib(6); return '회수 대성공! 군자금 +90원, 광복 +6%'; }
+        addAlert(16); return '추격에 쫓겨 간신히 빠져나왔습니다. 경계도 +16%';
+      } }
+    ]
+  },
+  {
+    title: '태극기 비밀 제작소',
+    desc: '다가올 만세 시위를 위해 태극기를 제작하고 있습니다.',
+    choices: [
+      { label: '밤샘 제작 참여', hint: '광복 게이지 +6%, 군자금 +30원, 기여도 +10', fn: (t) => { addLib(6); addMoney(t, 30); t.score += 10; return '수백 장의 태극기가 준비되었습니다! 광복 +6%, +30원, 기여도 +10'; } }
+    ]
+  },
+  {
+    title: '임시정부 긴급 전보',
+    desc: '상하이 임시정부에서 즉시 합류하라는 긴급 전보가 날아왔습니다.',
+    choices: [
+      { label: '상하이 임시정부 연락망(12번 칸)으로 즉시 이동', hint: '즉시 이동 + 군자금 +30원', fn: (t) => { t.pos = 12; addMoney(t, 30); return '임시정부 연락망으로 신속히 이동했습니다! (+30원)'; } },
+      { label: '현재 위치에서 작전 계속 수행', hint: '군자금 +40원', fn: (t) => { addMoney(t, 40); return '현장 작전을 이어가며 군자금 +40원을 확보했습니다.'; } }
+    ]
+  },
+  {
+    title: '애국 상인의 익명 기부',
+    desc: '이름을 밝히지 않은 상인이 군자금 보따리를 남기고 사라졌습니다.',
+    choices: [
+      { label: '감사히 받아 군자금으로 사용', hint: '군자금 +90원', fn: (t) => { addMoney(t, 90); return '군자금 +90원을 확보했습니다!'; } }
+    ]
+  },
+  {
+    title: '일제 검열 강화령',
+    desc: '조선총독부가 신문과 집회 단속을 크게 강화했습니다.',
+    choices: [
+      { label: '지하 조직으로 전환해 대응', hint: '일제 경계도 +10%, 동맹 카드 +1장', fn: (t) => { addAlert(10); t.allyCards += 1; return '경계도가 +10% 올랐지만, 비밀 동맹 카드 1장을 확보했습니다.'; } }
+    ]
+  }
+];
+
+/* =========================================================
+   3. 상태 및 설정 관리
+   ========================================================= */
+let setupState = {
+  teamCount: 4,
+  maxRounds: 8,
+  difficulty: 'standard', // 'standard' | 'hard'
+  activeTeamSlot: 0,
+  heroFilter: '전체',
+  teamHeroes: ['kimgu', 'hongbeomdo', 'yugwansun', 'yunbonggil']
+};
+
+let state = null;
+let isAnimating = false;
+let networkMovePending = false;
+let passcodeInput = '';
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function getHero(id) {
+  return HEROES.find(h => h.id === id) || HEROES[0];
+}
+
+function createInitialState() {
+  const isHard = setupState.difficulty === 'hard';
+  const startMoney = isHard ? 280 : 350;
+  const teams = [];
+  for (let i = 0; i < setupState.teamCount; i++) {
+    const heroId = setupState.teamHeroes[i] || HEROES[i].id;
+    teams.push({
+      id: i,
+      name: `${i + 1}모둠`,
+      color: TEAM_COLORS[i],
+      heroId,
+      pos: 0,
+      money: startMoney,
+      score: 0,
+      jailTurns: 0,
+      allyCards: heroId === 'namjahyeon' ? 1 : 0,
+      quizCorrect: 0,
+      basesBuilt: 0
+    });
+  }
+
+  // Build quiz queue: in hard mode, hard quizzes come first
+  const stdIdx = shuffle(QUIZZES.map((q, i) => (!q.hard ? i : -1)).filter(i => i >= 0));
+  const hardIdx = shuffle(QUIZZES.map((q, i) => (q.hard ? i : -1)).filter(i => i >= 0));
+  const quizQueue = isHard ? hardIdx.concat(stdIdx) : shuffle(stdIdx.concat(hardIdx));
+
+  return {
+    version: 3,
+    difficulty: setupState.difficulty,
+    maxRounds: setupState.maxRounds,
+    round: 1,
+    turn: 0,
+    doubleStreak: 0,
+    liberation: 0,
+    alert: isHard ? 10 : 0,
+    fund: 100,
+    teams,
+    bases: {}, // tileId -> { owner: teamIdx, level: 1..3 }
+    quizQueue,
+    secretQueue: shuffle(SECRETS.map((_, i) => i)),
+    logs: ['🇰🇷 1919 광복의 길 작전이 시작되었습니다!'],
+    finished: false,
+    savedAt: Date.now()
+  };
+}
+
+/* =========================================================
+   4. 자동 저장 & 복구 (localStorage)
+   ========================================================= */
+function saveState() {
+  if (!state) return;
+  try {
+    state.savedAt = Date.now();
+    localStorage.setItem(CONFIG.storageKey, JSON.stringify(state));
+    const pill = document.getElementById('pill-save');
+    if (pill) {
+      pill.textContent = '💾 자동저장됨';
+      setTimeout(() => { if (pill) pill.textContent = '💾 자동저장 ON'; }, 1200);
+    }
+  } catch (e) {}
+}
+
+function loadSavedState() {
+  try {
+    const raw = localStorage.getItem(CONFIG.storageKey);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.teams) || parsed.finished) return null;
+    return parsed;
+  } catch (e) {
+    return null;
+  }
+}
+
+function clearSavedState() {
+  try { localStorage.removeItem(CONFIG.storageKey); } catch (e) {}
+  updateResumeBanner();
+}
+
+function updateResumeBanner() {
+  const banner = document.getElementById('resume-banner');
+  const info = document.getElementById('resume-info-text');
+  const saved = loadSavedState();
+  if (!saved) {
+    banner.classList.remove('visible');
+    return;
+  }
+  const dt = new Date(saved.savedAt || Date.now());
+  const timeStr = `${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
+  const modeStr = saved.difficulty === 'hard' ? '심화 도전' : '표준';
+  info.innerHTML = `<strong>💾 진행 중이던 작전 기록이 있습니다!</strong><br>` +
+    `${saved.teams.length}모둠 · ${modeStr} 모드 · ${saved.round}/${saved.maxRounds} 라운드 · 광복 ${saved.liberation}% · 경계도 ${saved.alert}% (${timeStr} 저장)`;
+  banner.classList.add('visible');
+}
+
+/* =========================================================
+   5. 토스트, 모달, 주사위 렌더링 유틸
+   ========================================================= */
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+}
+
+function showModal({ title, tag = '작전', bodyHtml, buttons = [] }) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-tag').textContent = tag;
+  document.getElementById('modal-body').innerHTML = bodyHtml;
+  const act = document.getElementById('modal-actions');
+  act.innerHTML = '';
+  buttons.forEach(b => {
+    const btn = document.createElement('button');
+    btn.className = b.cls || 'btn-primary';
+    btn.textContent = b.label;
+    btn.onclick = () => {
+      Sound.play('click');
+      if (b.close !== false) closeModal();
+      if (b.onClick) b.onClick();
+    };
+    act.appendChild(btn);
+  });
+  document.getElementById('modal-backdrop').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-backdrop').classList.remove('open');
+}
+
+const DIE_MAPS = {
+  1: [4],
+  2: [0, 8],
+  3: [0, 4, 8],
+  4: [0, 2, 6, 8],
+  5: [0, 2, 4, 6, 8],
+  6: [0, 2, 3, 5, 6, 8]
+};
+
+function renderDie(elId, val, isDouble = false) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.classList.toggle('double-glow', isDouble);
+  const map = DIE_MAPS[val] || DIE_MAPS[1];
+  el.innerHTML = '';
+  for (let i = 0; i < 9; i++) {
+    const pip = document.createElement('span');
+    pip.className = 'pip' + (map.includes(i) ? ' on' : '');
+    el.appendChild(pip);
+  }
+}
+
+/* =========================================================
+   6. 패스코드 & 화면 전환
+   ========================================================= */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function renderPasscodeDots() {
+  const wrap = document.getElementById('passcode-dots');
+  const len = CONFIG.passcode.length;
+  wrap.innerHTML = '';
+  for (let i = 0; i < len; i++) {
+    const d = document.createElement('div');
+    d.className = 'passcode-dot' + (i < passcodeInput.length ? ' filled' : '');
+    d.textContent = i < passcodeInput.length ? '●' : '';
+    wrap.appendChild(d);
+  }
+}
+
+function handlePasscodeKey(k) {
+  Sound.play('click');
+  const errEl = document.getElementById('passcode-err');
+  errEl.textContent = '';
+  if (k === 'del') {
+    passcodeInput = passcodeInput.slice(0, -1);
+    renderPasscodeDots();
+  } else if (k === 'ok') {
+    if (passcodeInput === CONFIG.passcode) {
+      Sound.play('correct');
+      try { sessionStorage.setItem(CONFIG.passSessionKey, '1'); } catch (e) {}
+      showScreen('screen-setup');
+      updateResumeBanner();
+    } else {
+      Sound.play('wrong');
+      errEl.textContent = '암호가 일치하지 않습니다. 다시 입력해 주세요.';
+      passcodeInput = '';
+      renderPasscodeDots();
+    }
+  } else if (/^\d$/.test(k) && passcodeInput.length < CONFIG.passcode.length) {
+    passcodeInput += k;
+    renderPasscodeDots();
+    if (passcodeInput.length === CONFIG.passcode.length) {
+      setTimeout(() => handlePasscodeKey('ok'), 120);
+    }
+  }
+}
+
+/* =========================================================
+   7. 설정 화면 렌더링
+   ========================================================= */
+function renderSetup() {
+  // Team slots
+  const slots = document.getElementById('team-slots');
+  slots.innerHTML = '';
+  for (let i = 0; i < setupState.teamCount; i++) {
+    const h = getHero(setupState.teamHeroes[i]);
+    const div = document.createElement('div');
+    div.className = 'team-slot' + (setupState.activeTeamSlot === i ? ' active-pick' : '');
+    div.innerHTML = `
+      <div class="team-dot" style="background:${TEAM_COLORS[i]}">${i + 1}</div>
+      <div class="team-slot-info">
+        <div class="team-slot-name">${i + 1}모둠 · ${h.name} (${h.cat})</div>
+        <div class="team-slot-hero">${h.skill}</div>
+      </div>
+    `;
+    div.onclick = () => {
+      Sound.play('click');
+      setupState.activeTeamSlot = i;
+      renderSetup();
+    };
+    slots.appendChild(div);
+  }
+
+  // Hero grid
+  const grid = document.getElementById('hero-grid');
+  grid.innerHTML = '';
+  const filtered = HEROES.filter(h => setupState.heroFilter === '전체' || h.cat === setupState.heroFilter);
+  filtered.forEach(h => {
+    const pickedIdx = setupState.teamHeroes.slice(0, setupState.teamCount).indexOf(h.id);
+    const card = document.createElement('div');
+    card.className = 'hero-card' + (pickedIdx >= 0 ? ' picked' : '');
+    if (pickedIdx >= 0) card.style.borderColor = TEAM_COLORS[pickedIdx];
+    card.innerHTML = `
+      ${pickedIdx >= 0 ? `<span class="hero-owner-tag" style="background:${TEAM_COLORS[pickedIdx]}">${pickedIdx + 1}모둠</span>` : ''}
+      <div class="hero-top">
+        <span class="hero-name">${h.name}</span>
+        <span class="hero-cat">${h.cat}</span>
+      </div>
+      <div class="hero-skill">${h.skill}</div>
+      <div class="hero-bio">${h.bio}</div>
+    `;
+    card.onclick = () => {
+      Sound.play('click');
+      const curSlot = setupState.activeTeamSlot;
+      // If already picked by another team, swap
+      if (pickedIdx >= 0 && pickedIdx !== curSlot) {
+        const tmp = setupState.teamHeroes[curSlot];
+        setupState.teamHeroes[curSlot] = h.id;
+        setupState.teamHeroes[pickedIdx] = tmp;
+      } else {
+        setupState.teamHeroes[curSlot] = h.id;
+      }
+      setupState.activeTeamSlot = (curSlot + 1) % setupState.teamCount;
+      renderSetup();
+    };
+    grid.appendChild(card);
+  });
+}
+
+/* =========================================================
+   8. 보드 생성 및 전체 UI 렌더링
+   ========================================================= */
+function initBoardDOM() {
+  const board = document.getElementById('board');
+  // Remove old tiles if any (keep .board-center)
+  board.querySelectorAll('.tile').forEach(t => t.remove());
+
+  TILES.forEach((tile, idx) => {
+    const [r, c] = TILE_COORDS[idx];
+    const el = document.createElement('div');
+    el.className = 'tile';
+    el.id = `tile-${idx}`;
+    el.style.gridRow = r;
+    el.style.gridColumn = c;
+    el.onclick = () => onTileClick(idx);
+    board.appendChild(el);
+  });
+}
+
+function onTileClick(idx) {
+  if (networkMovePending) {
+    Sound.play('build');
+    networkMovePending = false;
+    const t = state.teams[state.turn];
+    t.pos = idx;
+    addLog(`📡 ${t.name}이(가) 임시정부 연락망으로 [${TILES[idx].name}] 이동!`);
+    renderGame();
+    saveState();
+    resolveTile(idx);
+    return;
+  }
+  const tile = TILES[idx];
+  const base = state.bases[idx];
+  let info = tile.desc || tile.sub || '';
+  if (tile.type === 'base') {
+    info += `<br><br><strong>설립 비용:</strong> ${tile.cost}원 · <strong>권역:</strong> ${tile.region}`;
+    if (base) {
+      const owner = state.teams[base.owner];
+      info += `<br><strong>현재 상태:</strong> ${owner.name}의 ${LEVEL_NAMES[base.level]} (${base.level}단계)`;
+    } else {
+      info += `<br><strong>현재 상태:</strong> 미설립 거점`;
+    }
+  }
+  showModal({
+    title: `${tile.name}`,
+    tag: tile.region,
+    bodyHtml: info,
+    buttons: [{ label: '닫기', cls: 'btn-ghost' }]
+  });
+}
+
+function renderGame() {
+  if (!state) return;
+
+  // Topbar pills
+  document.getElementById('pill-round').textContent = `${state.round} / ${state.maxRounds} 라운드`;
+  const modePill = document.getElementById('pill-mode');
+  if (state.difficulty === 'hard') {
+    modePill.textContent = '🔥 심화 도전';
+    modePill.className = 'pill pill-mode-hard';
+  } else {
+    modePill.textContent = '표준 모드';
+    modePill.className = 'pill pill-mode-std';
+  }
+
+  // Gauges
+  document.getElementById('val-lib').textContent = `${state.liberation}%`;
+  document.getElementById('bar-lib').style.width = `${Math.min(100, state.liberation)}%`;
+  document.getElementById('val-alert').textContent = `${state.alert}%`;
+  document.getElementById('bar-alert').style.width = `${Math.min(100, state.alert)}%`;
+  document.getElementById('val-fund').textContent = `${state.fund}원`;
+
+  // Tiles
+  const curTeam = state.teams[state.turn];
+  TILES.forEach((tile, idx) => {
+    const el = document.getElementById(`tile-${idx}`);
+    if (!el) return;
+    el.classList.toggle('active-tile', curTeam.pos === idx);
+    el.classList.toggle('selectable-tile', networkMovePending);
+
+    const base = state.bases[idx];
+    let subHtml = '';
+    if (tile.type === 'base') {
+      if (base) {
+        const owner = state.teams[base.owner];
+        subHtml = `<div class="tile-owner-badge" style="background:${owner.color}">${'★'.repeat(base.level)} ${LEVEL_NAMES[base.level]}</div>`;
+      } else {
+        subHtml = `<div class="tile-sub">${tile.cost}원</div>`;
+      }
+    } else {
+      subHtml = `<div class="tile-sub">${tile.sub}</div>`;
+    }
+
+    const tokensHtml = state.teams
+      .filter(tm => tm.pos === idx)
+      .map(tm => `<span class="token ${tm.id === state.turn ? 'cur-turn' : ''}" style="background:${tm.color}">${tm.id + 1}</span>`)
+      .join('');
+
+    el.innerHTML = `
+      <div class="tile-bar ${tile.cls}"></div>
+      <div class="tile-name">${tile.name}</div>
+      ${subHtml}
+      <div class="tile-tokens">${tokensHtml}</div>
+    `;
+  });
+
+  // Center turn box
+  const hero = getHero(curTeam.heroId);
+  const badge = document.getElementById('center-turn-badge');
+  badge.innerHTML = `<span class="team-dot" style="background:${curTeam.color}; width:20px; height:20px; font-size:11px;">${curTeam.id + 1}</span> ${curTeam.name} · ${hero.name}`;
+  document.getElementById('center-turn-skill').textContent = `특수능력: ${hero.skill}`;
+  const statusEl = document.getElementById('center-turn-status');
+  if (networkMovePending) {
+    statusEl.innerHTML = `<strong style="color:var(--red)">📡 이동할 칸을 보드판에서 직접 터치하세요!</strong>`;
+  } else if (curTeam.jailTurns > 0) {
+    statusEl.innerHTML = `<strong style="color:var(--red)">🔒 서대문 형무소 수감 중!</strong> 주사위 더블 또는 퀴즈 정답으로 즉시 탈출하세요.`;
+  } else if (state.doubleStreak > 0) {
+    statusEl.innerHTML = `<strong style="color:var(--gold)">⚡ 더블 보너스 턴!</strong> 한 번 더 굴릴 수 있습니다. (연속 더블 시 일제 감시망 포착 주의)`;
+  } else {
+    statusEl.textContent = '주사위 2개를 굴려 국내외 독립운동 거점으로 이동하세요.';
+  }
+
+  const rollBtn = document.getElementById('btn-roll');
+  rollBtn.disabled = isAnimating || state.finished || networkMovePending;
+  rollBtn.textContent = curTeam.jailTurns > 0 ? '🔓 탈출 시도' : '🎲 주사위 굴리기';
+
+  // Logs
+  const logEl = document.getElementById('center-log');
+  logEl.innerHTML = state.logs.slice(0, 14).map(l => `<div class="log-item">${l}</div>`).join('');
+
+  // Team cards
+  const cardsEl = document.getElementById('team-cards');
+  cardsEl.innerHTML = '';
+  state.teams.forEach(tm => {
+    const h = getHero(tm.heroId);
+    const ownedCount = Object.values(state.bases).filter(b => b.owner === tm.id).length;
+    const card = document.createElement('div');
+    card.className = 'team-card' + (tm.id === state.turn ? ' active-team' : '');
+    card.innerHTML = `
+      <div class="tc-head">
+        <div class="tc-name">
+          <span class="team-dot" style="background:${tm.color}; width:19px; height:19px; font-size:11px;">${tm.id + 1}</span>
+          ${tm.name}
+        </div>
+        <span class="tc-hero">${h.name}</span>
+      </div>
+      <div class="tc-stats">
+        <div class="tc-stat"><span>군자금</span><strong style="color:var(--gold)">${tm.money}원</strong></div>
+        <div class="tc-stat"><span>기여도</span><strong style="color:var(--blue)">${tm.score}점</strong></div>
+        <div class="tc-stat"><span>거점</span><strong style="color:var(--green)">${ownedCount}곳</strong></div>
+      </div>
+      <div class="tc-flags">
+        ${tm.jailTurns > 0 ? `<span class="flag-jail">🔒 형무소(${tm.jailTurns}턴)</span>` : ''}
+        ${tm.allyCards > 0 ? `<span class="flag-ally">🤝 동맹카드 ×${tm.allyCards}</span>` : ''}
+      </div>
+    `;
+    cardsEl.appendChild(card);
+  });
+}
+
+/* =========================================================
+   9. 핵심 게임 로직 (자원, 경계도, 대탄압, 주사위, 타일 판정)
+   ========================================================= */
+function addLog(msg) {
+  state.logs.unshift(msg);
+  if (state.logs.length > 40) state.logs.pop();
+}
+
+function addMoney(team, amount) {
+  team.money += amount;
+}
+
+function payMoney(team, amount) {
+  team.money = Math.max(0, team.money - amount);
+  // 파산 탈락 방지: 군자금 50원 미만 시 임시정부 긴급 지원
+  if (team.money < 50) {
+    team.money += 80;
+    addLog(`🏛️ ${team.name} 군자금 부족 → 임시정부 긴급 지원금 +80원!`);
+    showToast(`${team.name}: 임시정부 긴급 지원금 +80원!`);
+  }
+}
+
+function addLib(amount) {
+  state.liberation = Math.max(0, Math.min(100, state.liberation + amount));
+}
+
+function addAlert(amount) {
+  const mult = (state.difficulty === 'hard' && amount > 0) ? 1.3 : 1;
+  const delta = Math.round(amount * mult);
+  state.alert = Math.max(0, Math.min(100, state.alert + delta));
+}
+
+function checkCrackdownAndVictory(afterCb) {
+  // 1) 광복 게이지 100% 달성 체크
+  if (state.liberation >= 100) {
+    finishGame(true);
+    return;
+  }
+
+  // 2) 일제 경계도 100% 대탄압 발동 체크
+  if (state.alert >= 100) {
+    Sound.play('alarm');
+    const isHard = state.difficulty === 'hard';
+    const moneyHit = isHard ? 70 : 40;
+    const libHit = isHard ? 12 : 8;
+    state.teams.forEach(tm => {
+      const actualHit = tm.heroId === 'kimjwajin' ? Math.round(moneyHit * 0.5) : moneyHit;
+      payMoney(tm, actualHit);
+    });
+    addLib(-libHit);
+    state.alert = 45;
+    addLog(`🚨 일제 대탄압 발동! 전 모둠 군자금 타격(-${moneyHit}원), 광복 -${libHit}% (경계도 45%로 재조정)`);
+    renderGame();
+    saveState();
+    showModal({
+      title: '🚨 일제 대탄압 발동!',
+      tag: '경계도 100%',
+      bodyHtml: `<p>일제 경계도가 100%에 도달해 전국적인 탄압이 시작되었습니다!</p>
+        <ul>
+          <li>전 모둠 군자금 <strong>-${moneyHit}원</strong> (김좌진 팀은 50% 방어)</li>
+          <li>공동 광복 게이지 <strong>-${libHit}%</strong></li>
+          <li>일제 경계도가 <strong>45%</strong>로 재조정됩니다.</li>
+        </ul>`,
+      buttons: [{ label: '전열 재정비 후 계속', cls: 'btn-danger', onClick: () => afterCb && afterCb() }]
+    });
+    return;
+  }
+
+  if (afterCb) afterCb();
+}
+
+function onRollClick() {
+  if (isAnimating || state.finished || networkMovePending) return;
+  const team = state.teams[state.turn];
+
+  // 수감 중 처리 메뉴
+  if (team.jailTurns > 0) {
+    const optsHtml = `<p><strong>${team.name}</strong>이(가) 서대문 형무소에 수감 중입니다. 탈출 방법을 선택하세요.</p>`;
+    const btns = [];
+    if (team.allyCards > 0) {
+      btns.push({
+        label: '🤝 동맹 카드 사용 (즉시 석방)',
+        cls: 'btn-success',
+        onClick: () => {
+          team.allyCards -= 1;
+          team.jailTurns = 0;
+          addLog(`🤝 ${team.name} 동맹 카드로 서대문 형무소 즉시 석방!`);
+          renderGame();
+          saveState();
+          rollDiceNow();
+        }
+      });
+    }
+    btns.push({
+      label: '📖 역사 퀴즈로 석방 도전',
+      cls: 'btn-primary',
+      onClick: () => {
+        const freeHint = team.heroId === 'yugwansun' || team.heroId === 'jusigyeong';
+        triggerQuiz({
+          title: '서대문 형무소 탈출 퀴즈',
+          freeHint,
+          onResult: (ok) => {
+            if (ok) {
+              team.jailTurns = 0;
+              addLog(`🔓 ${team.name} 퀴즈 정답으로 즉시 석방! 이동합니다.`);
+              renderGame();
+              saveState();
+              rollDiceNow();
+            } else {
+              team.jailTurns -= 1;
+              addLog(`🔒 ${team.name} 탈출 퀴즈 오답 (경계도 +8%). 다음 턴에 석방됩니다.`);
+              addAlert(8);
+              endTurn(false);
+            }
+          }
+        });
+      }
+    });
+    btns.push({
+      label: '🎲 더블 굴려서 탈출 시도',
+      cls: 'btn-ghost',
+      onClick: () => rollJailDouble()
+    });
+    showModal({ title: '🔒 서대문 형무소 수감 중', tag: '구금', bodyHtml: optsHtml, buttons: btns });
+    return;
+  }
+
+  rollDiceNow();
+}
+
+function rollJailDouble() {
+  isAnimating = true;
+  renderGame();
+  Sound.play('dice');
+  const d1El = document.getElementById('die1');
+  const d2El = document.getElementById('die2');
+  d1El.classList.add('rolling');
+  d2El.classList.add('rolling');
+
+  let ticks = 0;
+  const iv = setInterval(() => {
+    renderDie('die1', 1 + Math.floor(Math.random() * 6));
+    renderDie('die2', 1 + Math.floor(Math.random() * 6));
+    ticks++;
+    if (ticks >= 8) {
+      clearInterval(iv);
+      d1El.classList.remove('rolling');
+      d2El.classList.remove('rolling');
+      const v1 = 1 + Math.floor(Math.random() * 6);
+      const v2 = 1 + Math.floor(Math.random() * 6);
+      const isDouble = v1 === v2;
+      renderDie('die1', v1, isDouble);
+      renderDie('die2', v2, isDouble);
+      const team = state.teams[state.turn];
+      if (isDouble) {
+        Sound.play('correct');
+        team.jailTurns = 0;
+        addLog(`🔓 ${team.name} 더블(${v1}+${v2})로 형무소 탈출 성공!`);
+        isAnimating = false;
+        moveTeamSteps(team, v1 + v2, false);
+      } else {
+        Sound.play('wrong');
+        team.jailTurns -= 1;
+        addLog(`🔒 ${team.name} 주사위(${v1}+${v2}) 더블 실패. 다음 턴에 석방됩니다.`);
+        isAnimating = false;
+        endTurn(false);
+      }
+    }
+  }, 65);
+}
+
+function rollDiceNow() {
+  isAnimating = true;
+  renderGame();
+  Sound.play('dice');
+  const d1El = document.getElementById('die1');
+  const d2El = document.getElementById('die2');
+  d1El.classList.add('rolling');
+  d2El.classList.add('rolling');
+
+  let ticks = 0;
+  const iv = setInterval(() => {
+    renderDie('die1', 1 + Math.floor(Math.random() * 6));
+    renderDie('die2', 1 + Math.floor(Math.random() * 6));
+    ticks++;
+    if (ticks >= 9) {
+      clearInterval(iv);
+      d1El.classList.remove('rolling');
+      d2El.classList.remove('rolling');
+
+      const v1 = 1 + Math.floor(Math.random() * 6);
+      const v2 = 1 + Math.floor(Math.random() * 6);
+      const sum = v1 + v2;
+      const isDouble = v1 === v2;
+      renderDie('die1', v1, isDouble);
+      renderDie('die2', v2, isDouble);
+
+      const team = state.teams[state.turn];
+      addLog(`🎲 ${team.name} 주사위 [${v1} + ${v2} = ${sum}]${isDouble ? ' ⚡더블!' : ''}`);
+
+      // 홍범도 능력: 주사위 합 9 이상 보너스
+      if (team.heroId === 'hongbeomdo' && sum >= 9) {
+        addMoney(team, 35);
+        addLog(`🎖️ 홍범도 능력 발동! 기동전 보너스 군자금 +35원`);
+      }
+
+      // 지청천 능력: 더블 시 기여도 +10 & 경계도 -5%
+      if (isDouble && team.heroId === 'jicheongcheon') {
+        team.score += 10;
+        addAlert(-5);
+        addLog(`🎖️ 지청천 능력 발동! 더블 보너스 기여도 +10, 경계도 -5%`);
+      }
+
+      // 연속 2회 더블 → 일제 감시망 포착!
+      if (isDouble && state.doubleStreak >= 1) {
+        state.doubleStreak = 0;
+        isAnimating = false;
+        Sound.play('alarm');
+        addAlert(15);
+        if (state.difficulty === 'hard') {
+          team.pos = 6;
+          team.jailTurns = 1;
+          addLog(`🚨 ${team.name} 연속 2회 더블 → 일제 감시망 포착! 서대문 형무소 이송 & 경계도 +15%`);
+          state.pending = { type: 'endTurn', gotDouble: false };
+          renderGame();
+          saveState();
+          showModal({
+            title: '🚨 일제 감시망 포착! (연속 더블)',
+            tag: '심화 규칙',
+            bodyHtml: `<p>연속 2회 더블로 움직임이 포착되었습니다!</p>
+              <p><strong>일제 경계도 +15%</strong> 상승하며, <strong>서대문 형무소</strong>로 이송됩니다.</p>`,
+            buttons: [{ label: '확인', cls: 'btn-danger', onClick: () => endTurn(false) }]
+          });
+        } else {
+          payMoney(team, 30);
+          addLog(`🚨 ${team.name} 연속 2회 더블 → 일제 감시망 포착! 경계도 +15%, 군자금 -30원`);
+          state.pending = { type: 'endTurn', gotDouble: false };
+          renderGame();
+          saveState();
+          showModal({
+            title: '🚨 일제 감시망 포착! (연속 더블)',
+            tag: '경계 상승',
+            bodyHtml: `<p>빠른 연속 이동이 일제 감시망에 포착되었습니다.</p>
+              <p><strong>일제 경계도 +15%</strong>, 긴급 은신 비용 <strong>-30원</strong> (추가 턴 종료)</p>`,
+            buttons: [{ label: '확인', cls: 'btn-danger', onClick: () => endTurn(false) }]
+          });
+        }
+        return;
+      }
+
+      if (isDouble) state.doubleStreak += 1;
+      else state.doubleStreak = 0;
+
+      moveTeamSteps(team, sum, isDouble);
+    }
+  }, 65);
+}
+
+function moveTeamSteps(team, steps, gotDouble) {
+  let left = steps;
+  const stepIv = setInterval(() => {
+    team.pos = (team.pos + 1) % TILES.length;
+    Sound.play('step');
+    if (team.pos === 0 && left > 1) {
+      grantLapBonus(team);
+    }
+    renderGame();
+    left--;
+    if (left <= 0) {
+      clearInterval(stepIv);
+      isAnimating = false;
+      if (team.pos === 0) grantLapBonus(team);
+      renderGame();
+      saveState();
+      resolveTile(team.pos, gotDouble);
+    }
+  }, 140);
+}
+
+function grantLapBonus(team) {
+  const bonus = team.heroId === 'kimgu' ? 170 : 120;
+  addMoney(team, bonus);
+  addLib(4);
+  team.score += 10;
+  addLog(`🏁 ${team.name} 3·1운동 출발지 완주! 군자금 +${bonus}원, 광복 +4%, 기여도 +10`);
+  showToast(`${team.name} 한 바퀴 완주! +${bonus}원`);
+}
+
+function getDiscountedCost(team, tile, rawCost) {
+  if (team.heroId === 'yugwansun' && tile.region === '국내') return Math.round(rawCost * 0.75);
+  if (team.heroId === 'hongbeomdo' && tile.region === '만주') return Math.round(rawCost * 0.75);
+  if (team.heroId === 'kimgu' && tile.region === '중국') return Math.round(rawCost * 0.75);
+  return rawCost;
+}
+
+function resolveTile(tileIdx, gotDouble = false) {
+  const tile = TILES[tileIdx];
+  const team = state.teams[state.turn];
+  const finish = () => endTurn(gotDouble);
+  // 새로고침·탭 종료 후 이어하기 시 이 칸의 판정을 다시 띄우기 위한 기록
+  state.pending = { type: 'tile', tile: tileIdx, gotDouble };
+  saveState();
+
+  if (tile.type === 'start') {
+    showModal({
+      title: '🏁 1919 3·1운동 출발지',
+      tag: '출발지',
+      bodyHtml: `<p>출발지에 정확히 도착했습니다! 독립 의지를 다지며 보너스 <strong>기여도 +10</strong>을 추가로 얻습니다.</p>`,
+      buttons: [{ label: '확인', cls: 'btn-primary', onClick: () => { team.score += 10; finish(); } }]
+    });
+    return;
+  }
+
+  if (tile.type === 'base') {
+    handleBaseTile(tile, team, finish);
+    return;
+  }
+
+  if (tile.type === 'secret') {
+    handleSecretTile(team, finish);
+    return;
+  }
+
+  if (tile.type === 'jail') {
+    team.jailTurns = 1;
+    addAlert(6);
+    addLog(`🔒 ${team.name} 서대문 형무소 도착 (다음 턴 탈출 도전 필요, 경계도 +6%)`);
+    showModal({
+      title: '🔒 서대문 형무소',
+      tag: '일제 탄압',
+      bodyHtml: `<p>일제 경찰에 체포되어 서대문 형무소에 수감되었습니다. (경계도 +6%)</p>
+        <p>다음 차례에 <strong>역사 퀴즈 정답</strong>, <strong>주사위 더블</strong>, 또는 <strong>동맹 카드</strong>로 즉시 석방될 수 있습니다.</p>`,
+      buttons: [{ label: '확인', cls: 'btn-danger', onClick: () => endTurn(false) }]
+    });
+    return;
+  }
+
+  if (tile.type === 'fund') {
+    const bonus = team.heroId === 'chosoang' ? 30 : 0;
+    const total = state.fund + bonus;
+    showModal({
+      title: '💰 독립군자금 모금함',
+      tag: '모금함',
+      bodyHtml: `<p>현재 누적 모금액은 <strong>${state.fund}원</strong>입니다.${bonus ? ' (조소앙 능력 +30원 추가)' : ''}</p>
+        <p>이 자금을 어떻게 활용할까요?</p>`,
+      buttons: [
+        {
+          label: `💰 모둠 군자금으로 수령 (+${total}원)`,
+          cls: 'btn-gold',
+          onClick: () => {
+            addMoney(team, total);
+            state.fund = 60;
+            addLog(`💰 ${team.name} 모금함 ${total}원 수령!`);
+            finish();
+          }
+        },
+        {
+          label: `🕊️ 전액 광복 운동 기부 (광복 +10%, 기여도 +25)`,
+          cls: 'btn-success',
+          onClick: () => {
+            addLib(10);
+            team.score += 25;
+            state.fund = 60;
+            addLog(`🕊️ ${team.name} 모금함 전액 기부! 광복 +10%, 기여도 +25`);
+            finish();
+          }
+        }
+      ]
+    });
+    return;
+  }
+
+  if (tile.type === 'network') {
+    showModal({
+      title: '📡 상하이 임시정부 비밀 연락망',
+      tag: '자유 이동',
+      bodyHtml: `<p>비밀 연락망을 통해 <strong>보드판의 원하는 거점이나 특수 칸으로 즉시 이동</strong>할 수 있습니다!</p>
+        <p>확인 버튼을 누른 뒤 보드판에서 가고 싶은 칸을 직접 터치하세요.</p>`,
+      buttons: [
+        {
+          label: '이동할 칸 선택하기',
+          cls: 'btn-primary',
+          onClick: () => {
+            networkMovePending = true;
+            state.doubleStreak = 0; // avoid double chain exploit via teleport
+            state.pending = { type: 'network' };
+            saveState();
+            renderGame();
+            showToast('이동할 칸을 보드판에서 직접 터치하세요!');
+          }
+        },
+        {
+          label: '여기에 머무르기 (+50원)',
+          cls: 'btn-ghost',
+          onClick: () => {
+            addMoney(team, 50);
+            addLog(`📡 ${team.name} 연락망 정비 (+50원)`);
+            finish();
+          }
+        }
+      ]
+    });
+    return;
+  }
+
+  if (tile.type === 'checkpoint') {
+    const btns = [];
+    if (team.allyCards > 0) {
+      btns.push({
+        label: '🤝 동맹 카드 제시 (무사 통과 & 경계도 -6%)',
+        cls: 'btn-success',
+        onClick: () => {
+          team.allyCards -= 1;
+          addAlert(-6);
+          addLog(`🤝 ${team.name} 동맹 카드로 일제 검문소 무사 통과! 경계도 -6%`);
+          finish();
+        }
+      });
+    }
+    btns.push({
+      label: '📖 역사 퀴즈로 검문 돌파',
+      cls: 'btn-primary',
+      onClick: () => {
+        triggerQuiz({
+          title: '🚨 일제 검문소 돌파 퀴즈',
+          onResult: (ok) => {
+            const isYun = team.heroId === 'yunbonggil';
+            if (ok) {
+              const libUp = isYun ? 6 : 3;
+              const alertDown = isYun ? -14 : -8;
+              addLib(libUp);
+              addAlert(alertDown);
+              team.score += isYun ? 20 : 12;
+              addLog(`✅ ${team.name} 검문소 돌파 성공! 경계도 ${alertDown}%, 광복 +${libUp}%`);
+            } else {
+              const alertUp = isYun ? 8 : 15;
+              addAlert(alertUp);
+              payMoney(team, 45);
+              state.fund += 30;
+              addLog(`🚨 ${team.name} 검문소 돌파 실패! 경계도 +${alertUp}%, 군자금 -45원`);
+            }
+            finish();
+          }
+        });
+      }
+    });
+    showModal({
+      title: '🚨 일제 검문소',
+      tag: '위험 구역',
+      bodyHtml: `<p>일제 헌병의 검문에 걸렸습니다! 역사 퀴즈를 맞히면 경계도를 낮추고 통과할 수 있습니다.</p>
+        <p><small>오답 시 일제 경계도 +15% 및 군자금 -45원 압수${team.heroId === 'yunbonggil' ? ' (윤봉길 능력: 피해 절반/보상 2배)' : ''}</small></p>`,
+      buttons: btns
+    });
+    return;
+  }
+
+  if (tile.type === 'rally') {
+    state.teams.forEach(tm => addMoney(tm, 30));
+    addLib(5);
+    addAlert(5);
+    team.score += 12;
+    addLog(`🙌 ${team.name} 만세 연대광장 도착! 전 모둠 +30원, 광복 +5%, 경계도 +5%`);
+    showModal({
+      title: '🙌 만세 연대광장',
+      tag: '공동 연대',
+      bodyHtml: `<p>모든 모둠이 함께 대한독립 만세를 외쳤습니다!</p>
+        <ul>
+          <li>전 모둠 군자금 <strong>+30원</strong></li>
+          <li>공동 광복 게이지 <strong>+5%</strong> (경계도 +5%)</li>
+          <li>주도 모둠(${team.name}) 기여도 <strong>+12점</strong></li>
+        </ul>`,
+      buttons: [{ label: '대한독립 만세!', cls: 'btn-primary', onClick: finish }]
+    });
+    return;
+  }
+
+  if (tile.type === 'press') {
+    triggerQuiz({
+      title: '📰 독립신문 인쇄소 역사 퀴즈',
+      onResult: (ok) => {
+        if (ok) {
+          addMoney(team, 65);
+          addLib(6);
+          team.score += 18;
+          addLog(`📰 ${team.name} 독립신문 퀴즈 정답! +65원, 광복 +6%, 기여도 +18`);
+        } else {
+          addAlert(8);
+          addLog(`📰 ${team.name} 독립신문 퀴즈 오답 (경계도 +8%)`);
+        }
+        finish();
+      }
+    });
+  }
+}
+
+function handleBaseTile(tile, team, finish) {
+  const base = state.bases[tile.id];
+
+  // 1) 미설립 거점
+  if (!base) {
+    const cost = getDiscountedCost(team, tile, tile.cost);
+    const canBuy = team.money >= cost;
+    const btns = [];
+    if (canBuy) {
+      btns.push({
+        label: `🏛️ 연락소 설립 (-${cost}원 · 광복 +5%)`,
+        cls: 'btn-primary',
+        onClick: () => {
+          Sound.play('build');
+          payMoney(team, cost);
+          state.bases[tile.id] = { owner: team.id, level: 1 };
+          team.basesBuilt += 1;
+          let libGain = 5;
+          let scoreGain = 20;
+          if (team.heroId === 'anchangho') { libGain += 2; scoreGain += 5; }
+          addLib(libGain);
+          team.score += scoreGain;
+          addLog(`🏛️ ${team.name} [${tile.name}] 연락소 설립! (광복 +${libGain}%, 기여도 +${scoreGain})`);
+          finish();
+        }
+      });
+    }
+    btns.push({ label: '설립하지 않고 지나가기', cls: 'btn-ghost', onClick: finish });
+    showModal({
+      title: `📍 ${tile.name} (${tile.region})`,
+      tag: '미설립 거점',
+      bodyHtml: `<p>${tile.desc}</p>
+        <p><strong>설립 비용:</strong> ${cost}원 ${cost < tile.cost ? `<span style="color:var(--green)">(인물 할인 적용! 원가 ${tile.cost}원)</span>` : ''}</p>
+        <p><strong>보유 군자금:</strong> ${team.money}원 ${!canBuy ? '<span style="color:var(--red)">(군자금 부족)</span>' : ''}</p>`,
+      buttons: btns
+    });
+    return;
+  }
+
+  // 2) 우리 모둠 거점 -> 강화 가능
+  if (base.owner === team.id) {
+    if (base.level >= 3) {
+      addMoney(team, 35);
+      team.score += 8;
+      addLog(`⭐ ${team.name} 핵심거점 [${tile.name}] 점검 보너스 +35원, 기여도 +8`);
+      showModal({
+        title: `⭐ ${tile.name} (핵심거점 완료)`,
+        tag: '내 거점',
+        bodyHtml: `<p>이미 최고 단계(핵심거점)로 구축된 곳입니다! 거점 지원금 <strong>+35원</strong>과 <strong>기여도 +8</strong>을 얻습니다.</p>`,
+        buttons: [{ label: '확인', cls: 'btn-success', onClick: finish }]
+      });
+      return;
+    }
+    const nextLv = base.level + 1;
+    const rawUpCost = Math.round(tile.cost * (nextLv === 2 ? 0.75 : 0.95));
+    const upCost = getDiscountedCost(team, tile, rawUpCost);
+    const canUp = team.money >= upCost;
+    const btns = [];
+    if (canUp) {
+      btns.push({
+        label: `⬆️ ${LEVEL_NAMES[nextLv]}로 강화 (-${upCost}원 · 광복 +6%)`,
+        cls: 'btn-success',
+        onClick: () => {
+          Sound.play('build');
+          payMoney(team, upCost);
+          base.level = nextLv;
+          let libGain = 6;
+          let scoreGain = nextLv === 2 ? 22 : 30;
+          if (team.heroId === 'anchangho') { libGain += 2; scoreGain += 5; }
+          if (team.heroId === 'kimjwajin' && tile.region === '만주') scoreGain += 12;
+          addLib(libGain);
+          team.score += scoreGain;
+          addLog(`⬆️ ${team.name} [${tile.name}] ${LEVEL_NAMES[nextLv]} 강화! (광복 +${libGain}%, 기여도 +${scoreGain})`);
+          finish();
+        }
+      });
+    }
+    btns.push({ label: '그냥 지나가기 (+20원)', cls: 'btn-ghost', onClick: () => { addMoney(team, 20); finish(); } });
+    showModal({
+      title: `🏛️ ${tile.name} (${LEVEL_NAMES[base.level]})`,
+      tag: '거점 강화',
+      bodyHtml: `<p>${tile.desc}</p>
+        <p><strong>${LEVEL_NAMES[nextLv]}</strong>로 강화하면 광복 게이지와 연대 보상이 크게 늘어납니다.</p>
+        <p><strong>강화 비용:</strong> ${upCost}원 · <strong>보유 군자금:</strong> ${team.money}원</p>`,
+      buttons: btns
+    });
+    return;
+  }
+
+  // 3) 타 모둠 거점 -> 연대 후원 + 역사 퀴즈 연대 찬스
+  const owner = state.teams[base.owner];
+  let supportFee = Math.round(tile.cost * 0.25 * base.level);
+  if (team.heroId === 'chosoang') supportFee = Math.round(supportFee * 0.6);
+
+  showModal({
+    title: `🤝 ${owner.name}의 거점: ${tile.name}`,
+    tag: `${LEVEL_NAMES[base.level]} 연대`,
+    bodyHtml: `<p>${tile.desc}</p>
+      <p><strong>${owner.name}</strong>이(가) 세운 ${LEVEL_NAMES[base.level]}에 도착했습니다.</p>
+      <p>기본 연대 후원금은 <strong>${supportFee}원</strong>입니다. 역사 퀴즈를 맞히면 후원금 절반이 면제되고 <strong>두 모둠 모두 기여도와 광복 게이지</strong>를 얻습니다!</p>`,
+    buttons: [
+      {
+        label: `📖 역사 퀴즈 연대 도전 (정답 시 후원금 50% 감면)`,
+        cls: 'btn-primary',
+        onClick: () => {
+          triggerQuiz({
+            title: `🤝 ${tile.name} 연대 퀴즈`,
+            onResult: (ok) => {
+              const namBonus = (team.heroId === 'namjahyeon' || owner.heroId === 'namjahyeon') ? 8 : 0;
+              if (ok) {
+                const half = Math.round(supportFee * 0.5);
+                payMoney(team, half);
+                addMoney(owner, half);
+                team.score += 12 + namBonus;
+                owner.score += 12 + namBonus;
+                addLib(4);
+                addLog(`🤝 ${team.name} & ${owner.name} 연대 퀴즈 성공! 후원 ${half}원, 양 팀 기여도 +${12 + namBonus}, 광복 +4%`);
+              } else {
+                payMoney(team, supportFee);
+                addMoney(owner, supportFee);
+                owner.score += 6;
+                addAlert(6);
+                addLog(`🤝 ${team.name} → ${owner.name} 연대 후원 ${supportFee}원 (퀴즈 오답, 경계도 +6%)`);
+              }
+              finish();
+            }
+          });
+        }
+      },
+      {
+        label: `💰 바로 연대 후원하기 (-${supportFee}원)`,
+        cls: 'btn-gold',
+        onClick: () => {
+          const namBonus = (team.heroId === 'namjahyeon' || owner.heroId === 'namjahyeon') ? 8 : 0;
+          payMoney(team, supportFee);
+          addMoney(owner, supportFee);
+          team.score += 5 + namBonus;
+          owner.score += 8 + namBonus;
+          addLib(2);
+          addLog(`🤝 ${team.name} → ${owner.name} 거점 연대 후원 ${supportFee}원 (광복 +2%)`);
+          finish();
+        }
+      }
+    ]
+  });
+}
+
+function handleSecretTile(team, finish) {
+  if (state.secretQueue.length === 0) state.secretQueue = shuffle(SECRETS.map((_, i) => i));
+  const card = SECRETS[state.secretQueue.shift()];
+
+  if (team.heroId === 'kimwonbong') {
+    addMoney(team, 25);
+    addLog(`🎖️ 김원봉 능력 발동! 비밀 밀서 보너스 +25원`);
+  }
+
+  let bodyHtml = `<p>${card.desc}</p><div id="dilemma-wrap"></div>`;
+  showModal({
+    title: `✉️ 비밀 밀서: ${card.title}`,
+    tag: '역사 사건',
+    bodyHtml,
+    buttons: []
+  });
+
+  const wrap = document.getElementById('dilemma-wrap');
+  card.choices.forEach(ch => {
+    const b = document.createElement('button');
+    b.className = 'dilemma-btn';
+    b.innerHTML = `<strong>▶ ${ch.label}</strong><small>${ch.hint}</small>`;
+    b.onclick = () => {
+      Sound.play('click');
+      closeModal();
+      if (ch.quizTrigger) {
+        triggerQuiz({
+          title: '✉️ 비밀 밀서 검문 돌파 퀴즈',
+          onResult: (ok) => {
+            if (ok) { addAlert(-8); addMoney(team, 40); addLog(`✅ ${team.name} 밀서 검문 돌파! +40원, 경계도 -8%`); }
+            else { addAlert(12); addLog(`🚨 ${team.name} 밀서 검문 실패! 경계도 +12%`); }
+            finish();
+          }
+        });
+      } else {
+        const resMsg = ch.fn(team);
+        addLog(`✉️ [${card.title}] ${team.name}: ${resMsg}`);
+        renderGame();
+        showModal({
+          title: `✉️ 작전 결과: ${card.title}`,
+          tag: '결과',
+          bodyHtml: `<p>${resMsg}</p>`,
+          buttons: [{ label: '확인', cls: 'btn-primary', onClick: finish }]
+        });
+      }
+    };
+    wrap.appendChild(b);
+  });
+}
+
+/* =========================================================
+   10. 4지선다 퀴즈 엔진 (힌트 20원 오답 2개 제거 + 해설)
+   ========================================================= */
+function triggerQuiz({ title, freeHint = false, onResult }) {
+  const team = state.teams[state.turn];
+  if (state.quizQueue.length === 0) {
+    state.quizQueue = shuffle(QUIZZES.map((_, i) => i));
+  }
+  const rawQ = QUIZZES[state.quizQueue.shift()];
+  const shuffledIdx = shuffle([0, 1, 2, 3]);
+  const qObj = {
+    hard: rawQ.hard,
+    q: rawQ.q,
+    opts: shuffledIdx.map(i => rawQ.opts[i]),
+    ans: shuffledIdx.indexOf(rawQ.ans),
+    exp: rawQ.exp
+  };
+  const isHintFree = freeHint || team.heroId === 'jusigyeong';
+  let hintUsed = false;
+  let answered = false;
+
+  const diffBadge = qObj.hard ? '🔥 심화 문제' : '📘 기본 문제';
+  const bodyHtml = `
+    <p style="font-size:15px; font-weight:800; margin:0 0 8px;">Q. ${qObj.q}</p>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <span style="font-size:12px; color:var(--ink-muted);">${diffBadge} · ${team.name} 도전</span>
+      <button class="btn-mini" id="btn-quiz-hint">💡 힌트 (${isHintFree ? '무료' : '20원'} · 오답 2개 제거)</button>
+    </div>
+    <div class="quiz-options" id="quiz-options"></div>
+    <div class="explain-box" id="quiz-explain" style="display:none;"></div>
+  `;
+
+  showModal({ title, tag: '역사 퀴즈', bodyHtml, buttons: [] });
+
+  const optWrap = document.getElementById('quiz-options');
+  const expBox = document.getElementById('quiz-explain');
+  const hintBtn = document.getElementById('btn-quiz-hint');
+  const actionsWrap = document.getElementById('modal-actions');
+
+  const optBtns = qObj.opts.map((text, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt-btn';
+    btn.textContent = `${idx + 1}. ${text}`;
+    btn.onclick = () => {
+      if (answered) return;
+      answered = true;
+      hintBtn.disabled = true;
+      const isCorrect = idx === qObj.ans;
+
+      optBtns.forEach((b, bi) => {
+        b.disabled = true;
+        if (bi === qObj.ans) b.classList.add('correct');
+        else if (bi === idx && !isCorrect) b.classList.add('wrong');
+      });
+
+      let extraText = '';
+      if (isCorrect) {
+        Sound.play('correct');
+        team.quizCorrect += 1;
+        if (team.heroId === 'anjunggeun') {
+          addMoney(team, 30);
+          addLib(2);
+          extraText = '<br><strong style="color:var(--blue)">🎖️ 안중근 능력 발동: +30원, 광복 +2% 추가!</strong>';
+        }
+        if (team.heroId === 'jusigyeong') {
+          team.score += 8;
+          extraText += '<br><strong style="color:var(--blue)">🎖️ 주시경 능력 발동: 기여도 +8 추가!</strong>';
+        }
+      } else {
+        Sound.play('wrong');
+      }
+
+      expBox.style.display = 'block';
+      expBox.innerHTML = `<strong style="color:${isCorrect ? 'var(--green)' : 'var(--red)'}">${isCorrect ? '⭕ 정답입니다!' : '❌ 아쉽습니다! 정답은 ' + (qObj.ans + 1) + '번입니다.'}</strong><br>${qObj.exp}${extraText}`;
+
+      const nextBtn = document.createElement('button');
+      nextBtn.className = isCorrect ? 'btn-success' : 'btn-primary';
+      nextBtn.textContent = '결과 반영하고 계속';
+      nextBtn.onclick = () => {
+        Sound.play('click');
+        closeModal();
+        onResult(isCorrect);
+      };
+      actionsWrap.appendChild(nextBtn);
+    };
+    optWrap.appendChild(btn);
+    return btn;
+  });
+
+  hintBtn.onclick = () => {
+    if (hintUsed || answered) return;
+    if (!isHintFree && team.money < 20) {
+      showToast('군자금이 부족해 힌트를 쓸 수 없습니다.');
+      return;
+    }
+    Sound.play('click');
+    if (!isHintFree) payMoney(team, 20);
+    hintUsed = true;
+    hintBtn.disabled = true;
+    hintBtn.textContent = '💡 힌트 적용됨';
+    const wrongIndices = shuffle([0, 1, 2, 3].filter(i => i !== qObj.ans)).slice(0, 2);
+    wrongIndices.forEach(wi => optBtns[wi].classList.add('eliminated'));
+    renderGame();
+  };
+}
+
+/* =========================================================
+   11. 턴 종료 및 최종 결산
+   ========================================================= */
+function endTurn(gotDouble) {
+  state.pending = { type: 'endTurn', gotDouble };
+  checkCrackdownAndVictory(() => {
+    if (state.finished) return;
+    state.pending = null;
+
+    if (gotDouble && state.doubleStreak === 1 && state.teams[state.turn].jailTurns === 0) {
+      addLog(`⚡ ${state.teams[state.turn].name} 더블! 한 번 더 주사위를 굴립니다.`);
+      renderGame();
+      saveState();
+      return;
+    }
+
+    state.doubleStreak = 0;
+    state.turn += 1;
+    if (state.turn >= state.teams.length) {
+      state.turn = 0;
+      state.round += 1;
+      if (state.round > state.maxRounds) {
+        finishGame(state.liberation >= 100);
+        return;
+      }
+      addLog(`📅 === ${state.round}라운드 시작 ===`);
+    }
+    renderGame();
+    saveState();
+  });
+}
+
+function finishGame(liberationWin) {
+  state.finished = true;
+  Sound.play('win');
+  renderGame();
+  clearSavedState();
+
+  const ranked = state.teams.map(tm => {
+    const owned = Object.values(state.bases).filter(b => b.owner === tm.id);
+    const basePts = owned.reduce((acc, b) => acc + b.level * 15, 0);
+    const moneyPts = Math.floor(tm.money / 10);
+    const total = tm.score + basePts + moneyPts;
+    return { ...tm, baseCount: owned.length, basePts, moneyPts, total };
+  }).sort((a, b) => b.total - a.total);
+
+  const banner = liberationWin
+    ? `<div style="background:var(--green-soft); border:2px solid var(--green); border-radius:10px; padding:10px 12px; margin-bottom:10px;">
+         <strong style="color:var(--green); font-size:16px;">🎉 대한독립 만세! 광복 게이지 100% 달성!</strong><br>
+         모든 모둠의 연대로 대한민국 광복을 이뤄냈습니다!
+       </div>`
+    : `<div style="background:var(--blue-soft); border:2px solid var(--blue); border-radius:10px; padding:10px 12px; margin-bottom:10px;">
+         <strong style="color:var(--blue); font-size:15px;">🏁 ${state.maxRounds}라운드 작전 종료 (최종 광복 게이지 ${state.liberation}%)</strong><br>
+         독립운동의 불씨는 계속 이어집니다! 모둠별 기여도를 확인해 보세요.
+       </div>`;
+
+  const rows = ranked.map((r, i) => `
+    <tr style="${i === 0 ? 'background:var(--gold-soft); font-weight:800;' : ''}">
+      <td>${i === 0 ? '🥇 1위' : `${i + 1}위`}</td>
+      <td>${r.name} (${getHero(r.heroId).name})</td>
+      <td>${r.score}점</td>
+      <td>${r.baseCount}곳 (+${r.basePts})</td>
+      <td>${r.money}원 (+${r.moneyPts})</td>
+      <td>${r.quizCorrect}문항</td>
+      <td style="color:var(--blue); font-weight:900;">${r.total}점</td>
+    </tr>
+  `).join('');
+
+  showModal({
+    title: liberationWin ? '🇰🇷 광복 달성! 최종 결산' : '🇰🇷 작전 종료 · 최종 결산',
+    tag: '결과 발표',
+    bodyHtml: `${banner}
+      <table class="result-table">
+        <thead>
+          <tr><th>순위</th><th>모둠 (인물)</th><th>활동 기여</th><th>거점 점수</th><th>군자금 환산</th><th>퀴즈</th><th>총점</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>`,
+    buttons: [
+      { label: '새 작전 준비하기', cls: 'btn-primary', onClick: () => resetToSetup() }
+    ]
+  });
+}
+
+function showRulesModal() {
+  showModal({
+    title: '📖 1919 광복의 길 · 작전 규칙',
+    tag: '규칙 안내',
+    bodyHtml: `
+      <ul style="padding-left:18px; margin:0; display:flex; flex-direction:column; gap:6px;">
+        <li><strong>함께 이기기:</strong> 모둠끼리 기여도를 겨루지만, 모두 함께 <strong>광복 게이지 100%</strong>를 채우면 전 모둠 공동 승리!</li>
+        <li><strong>진행:</strong> 차례대로 주사위 2개를 굴려 시계 방향으로 이동합니다. 출발 칸을 지나면 군자금 +120원, 광복 +4%.</li>
+        <li><strong>더블:</strong> 같은 눈이 나오면 한 번 더! 단, <strong>연속 2회 더블</strong>은 일제 감시망에 포착되어 경계도 +15% (심화 모드는 형무소 이송).</li>
+        <li><strong>거점 칸:</strong> 빈 거점은 군자금으로 <strong>연락소</strong>를 세울 수 있고, 내 거점에 다시 오면 <strong>비밀기지 → 핵심거점</strong>으로 강화합니다. 세우고 강화할수록 광복 게이지가 오릅니다.</li>
+        <li><strong>다른 모둠 거점:</strong> 연대 후원금을 내거나, <strong>역사 퀴즈</strong>를 맞혀 후원금 절반 감면 + 두 모둠 모두 기여도를 얻습니다.</li>
+        <li><strong>특수 칸:</strong> ✉️ 비밀 밀서(사건 카드·선택) · 🔒 서대문 형무소(퀴즈/더블/동맹 카드로 탈출) · 💰 모금함(받거나 기부) · 📡 임시정부 연락망(원하는 칸으로 이동) · 🚨 일제 검문소(퀴즈 돌파) · 🙌 만세 연대광장(전 모둠 보너스) · 📰 독립신문 인쇄소(퀴즈 도전)</li>
+        <li><strong>퀴즈 힌트:</strong> 20원을 내면 오답 2개가 지워집니다.</li>
+        <li><strong>일제 경계도:</strong> 오답·검문 실패 등으로 100%가 되면 <strong>일제 대탄압</strong>! 전 모둠 군자금과 광복 게이지가 깎입니다.</li>
+        <li><strong>파산 없음:</strong> 군자금이 50원 미만이 되면 임시정부 긴급 지원금(+80원)이 자동 지급됩니다.</li>
+        <li><strong>최종 점수:</strong> 활동 기여도 + 거점 점수(단계당 15점) + 남은 군자금 10원당 1점.</li>
+      </ul>`,
+    buttons: [{ label: '확인', cls: 'btn-primary' }]
+  });
+}
+
+// 저장 시점에 처리 중이던 칸/턴 종료를 이어서 진행 (새로고침해도 턴이 꼬이지 않도록)
+function resumePending() {
+  const p = state.pending;
+  if (!p) return;
+  if (p.type === 'network') {
+    networkMovePending = true;
+    renderGame();
+    showToast('이동할 칸을 보드판에서 직접 터치하세요!');
+  } else if (p.type === 'tile') {
+    resolveTile(p.tile, p.gotDouble);
+  } else if (p.type === 'endTurn') {
+    endTurn(p.gotDouble);
+  }
+}
+
+function resetToSetup() {
+  state = null;
+  networkMovePending = false;
+  isAnimating = false;
+  showScreen('screen-setup');
+  renderSetup();
+  updateResumeBanner();
+}
+
+/* =========================================================
+   12. 이벤트 바인딩 & 안드로이드 크롬 안전장치
+   ========================================================= */
+function toggleSound() {
+  Sound.enabled = !Sound.enabled;
+  const txt = Sound.enabled ? '🔊 소리 ON' : '🔇 소리 OFF';
+  document.getElementById('btn-sound-setup').textContent = txt;
+  document.getElementById('btn-sound-game').textContent = Sound.enabled ? '🔊 소리' : '🔇 음소거';
+  if (Sound.enabled) Sound.play('click');
+}
+
+function toggleFullscreen() {
+  Sound.play('click');
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen?.().catch(() => showToast('이 브라우저에서는 전체화면이 제한됩니다.'));
+  } else {
+    document.exitFullscreen?.().catch(() => {});
+  }
+}
+
+function bindEvents() {
+  // Passcode keypad
+  document.querySelectorAll('#keypad button').forEach(btn => {
+    btn.onclick = () => handlePasscodeKey(btn.dataset.key);
+  });
+  window.addEventListener('keydown', (e) => {
+    if (!document.getElementById('screen-passcode').classList.contains('active')) return;
+    if (/^\d$/.test(e.key)) handlePasscodeKey(e.key);
+    else if (e.key === 'Backspace') handlePasscodeKey('del');
+    else if (e.key === 'Enter') handlePasscodeKey('ok');
+  });
+
+  // Setup options: Teams
+  document.querySelectorAll('#opt-teams .btn-opt').forEach(btn => {
+    btn.onclick = () => {
+      Sound.play('click');
+      setupState.teamCount = Number(btn.dataset.val);
+      if (setupState.activeTeamSlot >= setupState.teamCount) setupState.activeTeamSlot = 0;
+      document.querySelectorAll('#opt-teams .btn-opt').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      renderSetup();
+    };
+  });
+
+  // Setup options: Rounds
+  document.querySelectorAll('#opt-rounds .btn-opt').forEach(btn => {
+    btn.onclick = () => {
+      Sound.play('click');
+      setupState.maxRounds = Number(btn.dataset.val);
+      document.querySelectorAll('#opt-rounds .btn-opt').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    };
+  });
+
+  // Setup options: Difficulty
+  document.querySelectorAll('#opt-diff .btn-opt').forEach(btn => {
+    btn.onclick = () => {
+      Sound.play('click');
+      setupState.difficulty = btn.dataset.val;
+      document.querySelectorAll('#opt-diff .btn-opt').forEach(b => b.classList.remove('selected', 'selected-hard'));
+      btn.classList.add(setupState.difficulty === 'hard' ? 'selected-hard' : 'selected');
+    };
+  });
+
+  // Hero category filter tabs
+  document.querySelectorAll('#hero-filters .filter-tab').forEach(tab => {
+    tab.onclick = () => {
+      Sound.play('click');
+      setupState.heroFilter = tab.dataset.cat;
+      document.querySelectorAll('#hero-filters .filter-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      renderSetup();
+    };
+  });
+
+  // Quick random hero assignment
+  document.getElementById('btn-random-heroes').onclick = () => {
+    Sound.play('dice');
+    const picked = shuffle(HEROES).slice(0, 4).map(h => h.id);
+    setupState.teamHeroes = picked;
+    renderSetup();
+    showToast('독립운동가가 무작위로 배정되었습니다!');
+  };
+
+  // Start / Resume / Clear
+  document.getElementById('btn-start-game').onclick = () => {
+    Sound.play('build');
+    state = createInitialState();
+    initBoardDOM();
+    showScreen('screen-game');
+    renderDie('die1', 1);
+    renderDie('die2', 1);
+    renderGame();
+    saveState();
+  };
+
+  document.getElementById('btn-resume-save').onclick = () => {
+    const saved = loadSavedState();
+    if (!saved) return;
+    Sound.play('correct');
+    state = saved;
+    initBoardDOM();
+    showScreen('screen-game');
+    renderDie('die1', 1);
+    renderDie('die2', 1);
+    renderGame();
+    showToast('이전 작전을 이어서 시작합니다!');
+    resumePending();
+  };
+
+  document.getElementById('btn-clear-save').onclick = () => {
+    Sound.play('click');
+    clearSavedState();
+    showToast('저장된 기록을 삭제했습니다.');
+  };
+
+  // Game controls
+  document.getElementById('btn-roll').onclick = onRollClick;
+  document.getElementById('btn-rules-setup').onclick = showRulesModal;
+  document.getElementById('btn-rules-game').onclick = showRulesModal;
+  document.getElementById('btn-sound-setup').onclick = toggleSound;
+  document.getElementById('btn-sound-game').onclick = toggleSound;
+  document.getElementById('btn-fs-setup').onclick = toggleFullscreen;
+  document.getElementById('btn-fs-game').onclick = toggleFullscreen;
+
+  document.getElementById('btn-reset-game').onclick = () => {
+    Sound.play('click');
+    showModal({
+      title: '↺ 작전 초기화',
+      tag: '확인',
+      bodyHtml: `<p>현재 진행 중인 게임을 종료하고 설정 화면으로 돌아갈까요?<br><small>다음 반 수업을 위해 자동 저장 기록도 함께 비울 수 있습니다.</small></p>`,
+      buttons: [
+        { label: '취소', cls: 'btn-ghost' },
+        { label: '저장 유지하고 설정으로', cls: 'btn-primary', onClick: () => { saveState(); resetToSetup(); } },
+        { label: '저장 비우고 완전 초기화', cls: 'btn-danger', onClick: () => { clearSavedState(); resetToSetup(); } }
+      ]
+    });
+  };
+
+  // Android Chrome pull-to-refresh touch guard
+  let touchStartY = 0;
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1) touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+
+  document.addEventListener('touchmove', (e) => {
+    if (e.touches.length !== 1) return;
+    const dy = e.touches[0].clientY - touchStartY;
+    const scrollable = e.target.closest('.hero-grid, .team-slots, .sidebar, .center-log, .modal-box, #screen-setup');
+    if (dy > 0 && (!scrollable || scrollable.scrollTop <= 0)) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  // Back button lock during gameplay
+  try {
+    history.pushState({ gameGuard: true }, '', location.href);
+    window.addEventListener('popstate', () => {
+      if (state && !state.finished) {
+        history.pushState({ gameGuard: true }, '', location.href);
+        showToast('게임 중에는 뒤로가기가 잠겨 있습니다. 상단 [초기화]를 이용하세요.');
+      }
+    });
+  } catch (e) {}
+
+  // Accidental close / reload warning
+  window.addEventListener('beforeunload', (e) => {
+    if (state && !state.finished) {
+      saveState();
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+}
+
+/* =========================================================
+   13. 부팅 초기화
+   ========================================================= */
+function boot() {
+  document.getElementById('passcode-hint-text').textContent = CONFIG.passcodeHint;
+  bindEvents();
+  renderSetup();
+
+  let alreadyAuth = false;
+  try { alreadyAuth = sessionStorage.getItem(CONFIG.passSessionKey) === '1'; } catch (e) {}
+
+  if (!CONFIG.enablePasscode || alreadyAuth) {
+    showScreen('screen-setup');
+    updateResumeBanner();
+  } else {
+    renderPasscodeDots();
+    showScreen('screen-passcode');
+  }
+}
+
+boot();
+</script>
+</body>
+</html>
